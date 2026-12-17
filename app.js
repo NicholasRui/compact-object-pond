@@ -57,7 +57,7 @@ const at0 = (S, oy = 0) => ({ ox: 0, oy, S });
 const VIEWS = { ligo: at0(4.2 * KM), earth: at0(1.25e4 * KM, -4500 * KM), solar: at0(6 * AU), sun: at0(.8), mw: at0(18), lg: at0(950), cosmos: at0(1.7e6), edge: at0(1.75e7, -2.2e6) };
 const PITCH = { ligo: .8, earth: .7, solar: .95, sun: .95, mw: .95, lg: .9, cosmos: .68, edge: .74 };
 const cam = { x: 0, y: 0, ...VIEWS.mw, pitch: .95, yaw: 0 }; let goal = null;
-let tour = null, capped = false, t = -10, playing = !reduced, rate = 1, want = 1, vel = 300, T1 = TLAST + 8, hk = 1, sel = null, W, H, F, dpr, hits = [], mouse = null;
+let tour = null, t = -10, playing = !reduced, rate = 1, want = 1, T1 = TLAST + 8, hk = 1, sel = null, W, H, F, dpr, hits = [], mouse = null;
 const hash = new URLSearchParams(location.hash.slice(1));
 if (VIEWS[hash.get('view')]) Object.assign(cam, VIEWS[hash.get('view')], { pitch: PITCH[hash.get('view')] });
 for (const k of ['S', 'ox', 'oy', 'pitch', 'yaw']) if (hash.has(k)) cam[k] = +hash.get(k);
@@ -128,14 +128,13 @@ function sunDir() {   // where the Sun is overhead right now, from the low-preci
 /* ---------- clock: t and rate are in days, rate per second of viewing ---------- */
 const LIGHT = 307, GYR = 365.25e9;   // light covers 307 comoving Mpc per billion years
 const FAST = 3;                      // cycles per second of viewing above which motion is shown as a blur
-// Waves move at the true speed of light, with two exceptions: among the mergers themselves (beyond about a megaparsec, or close to one) slow clocks
-// would leave them frozen for good, so there they are sped up; and on fast clocks they are slowed to a speed the eye can follow.
-// Where the true speed is too slow to see, as across the Milky Way at a day per second, a front lights up in place as it passes Earth (see pulse).
-// Close to Earth they always move at their true speed, and the clock itself slows down while one passes (see passing()).
-const NEARBY = 7e4 * KM, PACE = .073 / DAY, SLOWEST = () => Math.max(PACE, .75 * cam.S / LS / DAY);
-let still = 0;       // 1 when waves are too slow on screen to be seen moving
+// Waves always move at the true speed of light for the clock. Where that is too slow to see (the Milky Way at a day per second) a front lights up in place
+// as it passes Earth, and where it is too fast to see it flashes once there. Mergers only go off when asked for: see live.
+// Close to Earth the clock itself slows down while a wave passes (see passing()).
+const vel = LIGHT / GYR, NEARBY = 3e6 * KM, PACE = .073 / DAY, SLOWEST = () => Math.max(PACE, .75 * cam.S / LS / DAY);
+let still = 0, quick = false;   // still: 1 when waves are too slow on screen to be seen moving; quick: too fast
 let slowed = null;   // the event the clock is slowed down for
-function tick() { const S = cam.S, real = LIGHT * MPC * rate / GYR, among = tour || S < NEARBY ? 0 : watch || nearGW() ? 1 : smooth(Math.log(1500), Math.log(5000), Math.log(S)), low = among * Math.min(LIGHT * MPC, .75 * S), v = S < NEARBY ? real : Math.min(Math.max(real, low), Math.max(low, 1.5 * S)); vel = v / MPC / rate; capped = v < real; still = 1 - smooth(-6, -4, Math.log(v / S)); T1 = TLAST + 8 * want; }
+function tick() { const v = vel * MPC * rate / cam.S; still = 1 - smooth(-6, -4, Math.log(v)); quick = v > 60; T1 = TLAST + 8 * want; }   // v: scene units per second of viewing
 const launch = e => e.t - e.d / MPC / vel;
 // Near Earth: brake as the next wave comes in, let it pass at a pace the eye can follow, then return to the chosen rate. Faster than ten days per second there is no time to stop.
 function passing(dt) {
@@ -144,8 +143,14 @@ function passing(dt) {
   if (left <= 0) { rate = base; slowed = e; } else { rate = Math.min(want, Math.max(base, rate) * Math.exp(dt * 9), Math.max(base, left * 9)); if (rate < want * .5 && left * 9 < want) slowed = e; }
   if (rate !== old || was !== slowed) showRate();
 }
-const nearGW = () => { if (tour || cam.S > 4.5e5 || cam.S < 100) return null; const away = e => Math.hypot(e.x - cam.x, e.y - cam.y); if (sel && sel.gw && away(sel) < 3 * cam.S) return sel; let b = null, bd = 2 * cam.S; for (const e of GW) if (on[e.f]) { const d = away(e); if (d < bd) { bd = d; b = e; } } return b; };
-const start = () => GW.reduce((m, e) => Math.min(m, e.d / cam.S > VD ? e.t - 8 * rate : launch(e)), 0) - 3 * rate;
+// Distant pairs stay pairs until a merger is played. live: 'all' during "Play mergers", one event for "Play this merger", otherwise null.
+let live = null, before = null;   // before: date and clock rate to go back to
+const goesOff = e => live === 'all' || live === e;
+function beginPlay(what) { if (!live) before = { t, rate: usual || want }; usual = null; live = what; }
+function endPlay(keepRate) {
+  if (!live) return; const over = t >= T1; live = tour = watch = null; if (!keepRate) rate = want = before.rate; tick(); if (t < GW[0].t - 30 || t > TLAST) t = before.t; showRate(); if (over) setPlay(true);
+}
+const start = () => live ? GW.reduce((m, e) => goesOff(e) ? Math.min(m, launch(e)) : m, 0) - 2 * rate : GW[0].t - 8 * want;
 const dur = x => { const f = v => +v.toPrecision(v < 10 ? 2 : 3), u = (v, n) => `${f(v)} ${n}${f(v) === 1 ? '' : 's'}`; return x < .9995 ? u(x * 1000, 'millisecond') : x < 59.5 ? u(x, 'second') : x < 3570 ? u(x / 60, 'minute') : x < DAY * .99 ? u(x / 3600, 'hour') : x < YEAR * .99 ? u(x / DAY, 'day') : x < YEAR * 995 ? u(x / YEAR, 'year') : x < YEAR * 9.95e5 ? `${f(x / YEAR / 1e3)} thousand years` : x < YEAR * 9.95e8 ? `${f(x / YEAR / 1e6)} million years` : `${f(x / YEAR / 1e9)} billion years`; };
 
 /* ---------- waves. From afar a wave is a thin bright front; near Earth it is the computed chirp at its true wavelength. ---------- */
@@ -156,17 +161,18 @@ const fadeIn = tau => 1 - smooth(.05, .2, tau);   // only the last fifth of a se
 const squash = y => y / (1 + y / .22);
 function setRipples() {
   ripples = []; fronts = []; flying = 0; const S = cam.S, near = 1 - smooth(2.5e4 * KM, 7e4 * KM, S), ob = home(S), sx = (ob[0] - cam.x) / S, sy = (ob[1] - cam.y) / S;
-  const calm = capped ? Math.max(.06, 1 / (1 + (rate / 10) ** 1.3)) : 1;   // on fast clocks many fronts overlap, so each is drawn fainter
-  const pulse = e => { const s = (t - e.t) / rate; return mix(1, s < -.3 ? 0 : s < 0 ? smooth(-.3, 0, s) : Math.exp(-s / 1.1) * (1 - smooth(4, 6, s)), still); };   // s: seconds of viewing since it reached Earth
+  const calm = quick ? Math.max(.06, 1 / (1 + (rate / 10) ** 1.3)) : 1;   // on fast clocks many fronts overlap, so each is drawn fainter
+  const pulse = e => { const s = (t - e.t) / rate; if (quick) return s < 0 ? 0 : Math.exp(-s / .3) * (1 - smooth(.8, 1.5, s)); return mix(1, s < -.3 ? 0 : s < 0 ? smooth(-.3, 0, s) : Math.exp(-s / 1.1) * (1 - smooth(4, 6, s)), still); };   // s: seconds of viewing since it reached Earth
   for (const e of GW) {
     if (!on[e.f]) continue; const off = (t - e.t) * vel * MPC, D = e.d / S, a = .065 * hk * e.h / 1e-21, ux = e.x / e.d, uy = e.y / e.d;   // off: how far the front is past Earth
-    if (D <= VD && off > -e.d && off < 0) flying++;
+    const src = live ? +goesOff(e) : smooth(VD, 20, D);   // no waves in views wide enough to show the pairs, unless played
+    if (src && live && off > -e.d && off < 0) flying++;
     if (near > 0) { const tau = -off / LS, k = S / LS; if (tau - 9 * k < .2 && tau + 9 * k > -.03) ripples.push({ e, x: sx + ux * VR, y: sy + uy * VR, tau, k, A: near * squash(a), w: a * fadeIn(Math.max(0, tau)) * (tau > -.03) }); }
-    if (near < 1) {
+    if (near < 1 && src > 0) {
       const sx1 = (e.x - cam.x) / S, sy1 = (e.y - cam.y) / S;
-      if (D > VR && Math.hypot(sx1, sy1) < 6) { const q = D + off / S; if (q > 0 && q < 9) { const f = 1 - smooth(3, 9, q); fronts.push({ x: sx1, y: sy1, rho: q, h: .2 * f / (1 + q), al: .8 * f, ns: e.c2 !== 'BH' }); } }
-      const virt = D > VR, d = virt ? VR : D, o = off / S, rho = d + o; if (rho <= 0 || o > 9 || (virt && o < -9)) continue;
-      const f = (virt || D > VD ? pulse(e) : 1) * (1 - smooth(d, d + clamp(.8 * d, .3, 8), rho)), h = squash(a * (virt ? 1 : (d + .25) / (rho + .25))); if (f < .02) continue;
+      if (live && D > VR && Math.hypot(sx1, sy1) < 6) { const q = D + off / S; if (q > 0 && q < 9) { const f = 1 - smooth(3, 9, q); fronts.push({ x: sx1, y: sy1, rho: q, h: .2 * f / (1 + q), al: .8 * f, ns: e.c2 !== 'BH' }); } }
+      const virt = D > VR, d = virt ? VR : D, o = quick && !live ? 0 : off / S, rho = d + o; if (rho <= 0 || o > 9 || (virt && o < -9)) continue;
+      const f = (live ? 1 : src * pulse(e)) * (1 - smooth(d, d + clamp(.8 * d, .3, 8), rho)), h = squash(a * (virt ? 1 : (d + .25) / (rho + .25))); if (f < .02) continue;
       fronts.push({ x: virt ? sx + ux * VR : (e.x - cam.x) / S, y: virt ? sy + uy * VR : (e.y - cam.y) / S, rho, h: h * f, al: (1 - near) * f * calm * clamp(.22 + 5 * h, 0, 1), ns: e.c2 !== 'BH' });
     }
   }
@@ -404,24 +410,25 @@ function drawEM(zf, pk) {
   }
   c.globalAlpha = 1;
 }
+const CALM = 10;   // pairs that are not being played circle as they did ten seconds before merging
 function drawGW(pk) {
-  const al = 1, close = cam.S < 2e4, near = 1 - smooth(1.5e5, 6e5, cam.S), labs = [], now = performance.now(), vast = rate > GYR / 1e4; if (cam.S < 100) return;
+  const al = 1, close = cam.S < 2e4, near = 1 - smooth(1.5e5, 6e5, cam.S), labs = [], now = performance.now(), vast = live === 'all' && rate > GYR / 1e4; if (cam.S < 100) return;
   for (const e of GW) {
     if (!on[e.f] || (close && Math.hypot(e.x - cam.x, e.y - cam.y) > 8 * cam.S)) continue; world(e.x, e.y, 0); if (!P.ok || !seen(P.x, P.y, 60)) continue;
-    const x = P.x, y = P.y, tau = (launch(e) - t) / rate;   // tau: seconds of viewing until it merges
+    const x = P.x, y = P.y, on1 = goesOff(e), tau = on1 ? (launch(e) - t) / rate : 1e9;   // tau: seconds of viewing until it merges
     if (tau > 0) e.w = 0; else if (!e.w) e.w = now; const since = vast ? (now - e.w) / 1000 : -tau;
     // Far out, only mergers about to happen or just past are drawn in full; the rest are dots.
     const foc = e === sel ? 1 : Math.max(near, tau > 0 ? 1 - smooth(2.5, 7, tau) : 1 - smooth(vast ? .3 : 1.5, vast ? 1.2 : 4.5, since));
     if (foc < 1) { c.globalAlpha = al * (1 - foc) * (tau > 0 ? .5 : .2); c.fillStyle = e.c2 === 'BH' ? COL.gwbh : COL.gwns; c.beginPath(); c.arc(x, y, 1.3, 0, TAU); c.fill(); hit(e, x, y, 0); if (foc < .02) continue; }
     const cl = 1 - smooth(Math.log(.02 * e.d), Math.log(.2 * e.d), Math.log(cam.S)), pf = Math.exp(mix(Math.log(pk * clamp(P.s * CAM / F, .6, 1.5) * mix(.3, 1, foc) * (vast ? .55 : 1)), Math.log(62 / e.kmR), cl)), r1 = km(e.m1, e.c1) * pf, r2 = km(e.m2, e.c2) * pf, c1 = e.c1 === 'BH' ? COL.gwbh : COL.gwns, c2 = e.c2 === 'BH' ? COL.gwbh : COL.gwns, af = al * foc * (vast && tau > 0 ? .6 : 1);
     if (tau > 0) {
-      const ts = tau * rate * DAY, sq = orbSep(e, ts) / e.kmR, a = (r1 + r2) * (.75 + .35 * Math.log(Math.max(1, sq))), fr = orbFreq(e, ts) * rate * DAY, q = e.m2 / e.M; c.globalAlpha = af;
+      const ts = on1 ? tau * rate * DAY : CALM, sq = orbSep(e, ts) / e.kmR, a = (r1 + r2) * (.75 + .35 * Math.log(Math.max(1, sq))), fr = orbFreq(e, ts) * rate * DAY, q = e.m2 / e.M; c.globalAlpha = af;
       if (vast) {   // hundreds at once: just the two smeared rings
         const sp = Math.sin(cam.pitch); for (const [k, w, col] of [[a * q, r1, c1], [a * (1 - q), r2, c2]]) { c.strokeStyle = col; c.lineWidth = Math.max(1.2, 1.7 * w); c.globalAlpha = af * .55; c.beginPath(); c.ellipse(x, y, k, k * sp, 0, 0, TAU); c.stroke(); }
       } else if (fr > FAST && playing) {   // separation log-compressed; orbit far too fast to follow
         smear(g => tilt(a * Math.cos(g), a * Math.sin(g)), x, y, q, [r1, e.c1 === 'BH', c1], [r2, e.c2 === 'BH', c2], fr);
       } else {
-        const ph = e.ph - TAU * (orbPhase(e, ts) / TAU % 1), u = tilt(a * Math.cos(ph), a * Math.sin(ph));
+        const ph = e.ph - TAU * (on1 ? orbPhase(e, ts) / TAU % 1 : -(orbFreq(e, CALM) * t * DAY) % 1), u = tilt(a * Math.cos(ph), a * Math.sin(ph));
         body(x - u[0] * q, y - u[1] * q, r1, e.c1 === 'BH', c1); body(x + u[0] * (1 - q), y + u[1] * (1 - q), r2, e.c2 === 'BH', c2);
       }
       hit(e, x, y, a);
@@ -430,7 +437,7 @@ function drawGW(pk) {
       if (glow > .02) { const g = c.createRadialGradient(x, y, R, x, y, R * (vast ? 1.3 : 2) + gr * glow); g.addColorStop(0, `rgba(215,245,255,${.75 * glow})`); g.addColorStop(1, 'rgba(120,210,255,0)'); c.globalAlpha = al; c.fillStyle = g; c.beginPath(); c.arc(x, y, R * 2 + gr, 0, TAU); c.fill(); }
       c.globalAlpha = af * mix(mix(.26, .9, cl), 1, glow); if (glow > .05 || cl > .5) body(x, y, R, true, '#8adcff'); else { c.beginPath(); c.arc(x, y, Math.max(R, 1.6), 0, TAU); c.lineWidth = 1; c.strokeStyle = e.m1 < 3 ? COL.gwns : '#8adcff'; c.stroke(); } hit(e, x, y, R);
     }
-    if ((tau < 2 && tau > -3 && rate < GYR / 50) || cl > .6) labs.push([Math.abs(tau), e.n + (cl > .6 && tau < -1 ? ', merged' : ''), x + mix(12 + r1, 78, cl), y - mix(8 + r1 * .5, 48, cl)]);
+    if ((tau < 2 && tau > -3 && !vast) || cl > .6) labs.push([Math.abs(tau), e.n + (cl > .6 && tau < -1 ? ', merged' : ''), x + mix(12 + r1, 78, cl), y - mix(8 + r1 * .5, 48, cl)]);
   }
   c.globalAlpha = al; labs.sort((a, b) => a[0] - b[0]).slice(0, 3).forEach((l, i, a) => { if (!a.slice(0, i).some(m => Math.abs(m[2] - l[2]) < 150 && Math.abs(m[3] - l[3]) < 16)) label(l[1], l[2], l[3], '#d9f1fb'); });
   c.globalAlpha = 1;
@@ -613,23 +620,23 @@ function show(o) {
     if (!o.smbh) rows.push(['Orbital period', o.P ? per(o.P) : o.g.startsWith('Iso') ? 'none, isolated' : o.psr ? 'none known' : 'unknown']); if (o.P && o.e >= .001) rows.push(['Eccentricity', o.e]);
     rows.push(['Distance', (o.a ? 'unknown, drawn at ' : '') + dist(o.d)]); note = o.note; if (o.red) rows.push(['Redshift', o.red]); if (o.ty) rows.push(['Host galaxy', { s: 'spiral', b: 'barred spiral', e: 'elliptical', l: 'lenticular', d: 'dusty elliptical', q: 'quasar host', i: 'small, irregular' }[o.ty[0]] + (o.ty[1] ? ', with jets' : '')]);
   }
-  el.innerHTML = `<button class="x" aria-label="Close">×</button><h2>${esc(o.n)}</h2><p>${esc(sub)}</p><dl class="num">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>${note ? `<p class="note">${esc(note)}</p>` : ''}<button class="go">Zoom to it</button>${o.gw ? '<button class="go re">Watch its wave travel</button>' : ''}`;
+  el.innerHTML = `<button class="x" aria-label="Close">×</button><h2>${esc(o.n)}</h2><p>${esc(sub)}</p><dl class="num">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>${note ? `<p class="note">${esc(note)}</p>` : ''}<button class="go">Zoom to it</button>${o.gw ? '<button class="go re">Play this merger</button>' : ''}`;
   el.querySelector('.x').onclick = () => show(null); el.querySelector('.go').onclick = () => visit(o); if (o.gw) el.querySelector('.re').onclick = () => visit(o, true);
 }
-let lead = 3, usual = null, watch = null;   // usual: the clock rate to go back to after a merger close-up
+let usual = null, watch = null;   // usual: the clock rate to go back to after a merger close-up
 const unslow = () => { if (usual) { const now = t; setRate(usual); t = now; } };   // merger to cue up once the camera has arrived
 // Where to point the camera so that o, which may float above the sheet, is centered.
 const aim = (o, pitch = cam.pitch) => { const k = (o.z || 0) / Math.tan(pitch); return [o.x - Math.sin(cam.yaw) * k, o.y + Math.cos(cam.yaw) * k]; };
 const closest = o => o.gw ? .008 * o.d : o.smbh && o.far ? .02 * o.r : .01;
 function visit(o, replay) {
-  watch = tour = null;
+  endPlay(); watch = tour = null;
   if (o.f && !on[o.f]) box[o.f].click();
   if (o.det || o.body) unslow();
   if (o.det) { setSite(o); setFoc(null); goal = siteView(); return; }
   if (o.body) { setFoc(o === SUN || o === EARTH ? null : o); goal = o === EARTH ? { ...VIEWS.earth, pitch: PITCH.earth } : o === SUN ? { ...VIEWS.solar } : at0(4 * o.R); return; }
   setFoc(null); if (!o.gw || replay) unslow();
-  if (o.gw && !replay) { goal = { ox: o.x, oy: o.y, S: .014 * o.d, pitch: 1 }; const u = usual || want; setRate(.02 / DAY); usual = u; lead = 8; watch = o; setPlay(true); toast('Clock slowed to 20 milliseconds per second'); }
-  else if (o.gw) { lead = 3; goal = { ox: o.x / 2, oy: o.y / 2, S: Math.max(o.d * .62, 2.1e4), pitch: .62 }; if (rate > 31) setRate(1); watch = o; setPlay(true); }
+  if (o.gw && !replay) { goal = { ox: o.x, oy: o.y, S: .014 * o.d, pitch: 1 }; const u = usual || want; const now = t; setRate(.1 / DAY); t = now; usual = u; toast('Clock slowed to 0.1 seconds per second'); }
+  else if (o.gw) { beginPlay(o); $('card').hidden = true; goal = { ox: o.x / 2, oy: o.y / 2, S: Math.max(o.d * .62, 2.1e4), pitch: .62 }; rate = want = -launch(o) / 8; tick(); t = launch(o) - 2 * rate; showRate(); watch = o; setPlay(true); toast(`Waves at the true speed of light: ${dur(rate * DAY)} per second`); }
   else { const [ox, oy] = aim(o, .95); goal = { ox, oy, S: o.smbh && o.far ? o.r * 1.5 : o.far ? Math.max(8, o.d * .02) : Math.max(clamp(o.d * .08, .03, .5), Math.abs(o.z) * 1.1), pitch: .95 }; }
 }
 function pick(x, y) { let b = null, bd = 1e9; for (const q of hits) { const d = Math.hypot(q.x - x, q.y - y); if (d < q.r + 4 && d < bd) { bd = d; b = q.o; } } return b; }
@@ -638,15 +645,16 @@ function setPlay(v) { if (v && t >= T1) t = start(); playing = v; const b = $('p
 const RMIN = 1e-3 / DAY, RMAX = 2 * GYR, LR = Math.log(RMAX / RMIN);
 const showRate = () => { const d = dur(rate * DAY); $('tbar').value = Math.log(rate / RMIN) / LR * 1000; $('tbar').setAttribute('aria-valuetext', d + ' per second'); $('rOut').textContent = `1 second = ${d}` + (slowed ? ', slowed for a wave' : ''); };
 function setRate(n) {   // keep the wave nearest to arriving where it is on screen
-  tour = usual = null; n = clamp(n, RMIN, RMAX); want = n; slowed = null; const e = cam.S >= NEARBY && GW.find(g => g.t > t && g.t - t < 14 * rate); if (e) t = e.t - (e.t - t) / rate * n;
-  tick(); const a = nearGW(), ta = a && (launch(a) - t) / rate; rate = n; tick(); if (a) t = launch(a) - ta * n; t = clamp(t, start(), T1); showRate();
+  tour = usual = null; n = clamp(n, RMIN, RMAX); want = n; slowed = null; const e = !live && cam.S >= NEARBY && GW.find(g => g.t > t && g.t - t < 14 * rate); if (e) t = e.t - (e.t - t) / rate * n;
+  if (live && n < GYR / 1e3) endPlay(true);
+  rate = n; tick(); t = clamp(t, start(), T1); showRate();
 }
 let toastT; const toast = s => { $('toast').textContent = s; $('toast').style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').style.opacity = 0; }, 2200); };
 const inSolar = () => cam.S > .02 * AU && cam.S < .01;
 // "Play mergers": every merger goes off across the universe at the true speed of light, then the clock slows as the waves close in,
 // and the view follows them down to Earth and on to LIGO. Touching the map or the bars ends it.
 const U0 = Math.max(...GW.map(e => e.d)) / MPC / LIGHT * GYR * 1.03, WIDEST = 4e6;
-function playMergers() { closeList(); show(null); setFoc(null); setSite(DETS[1]); goal = { ...at0(WIDEST), pitch: .72, v: 16 }; tour = { p: 0, z: 2, w: 0 }; setPlay(true); }
+function playMergers() { closeList(); show(null); setFoc(null); setSite(DETS[1]); beginPlay('all'); watch = null; goal = { ...at0(WIDEST), pitch: .72, v: 16 }; tour = { p: 0, z: 2, w: 0 }; setPlay(true); }
 function stepTour(dt) {
   const T = tour, u = -t, SE = VIEWS.earth.S, ln = Math.log;
   if (T.p === 0) { t = -U0; rate = 2 * GYR; if (!goal || Math.abs(ln(cam.S / goal.S)) < .02) { T.p = 1; goal = null; toast('Every merger, with waves at the true speed of light'); } }
@@ -654,7 +662,7 @@ function stepTour(dt) {
     rate = clamp(mix(2.2, .22, smooth(ln(.3 * GYR), ln(2.5 * GYR), ln(Math.max(u, 1)))) * (u - 1), .12, 2 * GYR);
     if (u > 2000) cam.S = Math.min(cam.S, WIDEST * (u / (7 * GYR)) ** .97);
     else { if (!T.said) { T.said = 1; toast('Ten years of waves close in on Earth'); } T.z = mix(T.z, 5, 1 - Math.exp(-dt)); cam.S *= Math.exp(-dt * Math.min(T.z, 1.5 * ln(cam.S / SE) + .05)); }
-    const w = 1 - smooth(ln(2e4 * KM), ln(1e6 * KM), ln(cam.S)); cam.ox = 0; cam.oy = VIEWS.earth.oy * w; cam.pitch = mix(.72, PITCH.earth, w); if (cam.S < SE * 1.03) T.p = 2;
+    const w = 1 - smooth(ln(2e4 * KM), ln(1e6 * KM), ln(cam.S)); cam.ox = 0; cam.oy = VIEWS.earth.oy * w; cam.pitch = mix(.72, PITCH.earth, w); if (cam.S < SE * 1.03) { T.p = 2; live = null; }
   } else { want = 1; T.w += dt; if (T.w > 15 && !slowed) { goal = { ...siteView(), v: 2.5 }; tour = null; } }
   if (T.p < 2) { want = rate; showRate(); }
 }
@@ -668,7 +676,7 @@ const INDEX = [...BODIES.map(b => [b.n, b.info.sub, () => b, b === SUN ? 'solar 
   ...GAL.filter(g => DRAWN[g.n]).map(g => [g.n, 'Galaxy', () => ({ place: 1, n: g.n, x: g.q[0], y: g.q[1], S: Math.max(g.r * 2, g.d * .01) }), { M31: 'andromeda', M33: 'triangulum', LMC: 'large magellanic cloud', SMC: 'small magellanic cloud' }[g.n]]),
   ...PSR.map(p => [p[0], 'Pulsar', () => pulsar(p)])].map(r => ({ n: r[0], sub: r[1], get: r[2], key: norm(r[0]), alt: norm(r[3] || '') }));
 const find = $('find'), list = $('found'); let res = [], cur = 0;
-function choose(i) { const o = res[i] && res[i].get(); if (!o) return; find.value = res[i].n; closeList(); find.blur(); if (o.place) { show(null); unslow(); tour = null; setFoc(null); goal = { ox: o.x, oy: o.y, S: o.S, pitch: .95 }; } else { show(o); visit(o); } }
+function choose(i) { const o = res[i] && res[i].get(); if (!o) return; find.value = res[i].n; closeList(); find.blur(); if (o.place) { show(null); endPlay(); unslow(); tour = null; setFoc(null); goal = { ox: o.x, oy: o.y, S: o.S, pitch: .95 }; } else { show(o); visit(o); } }
 function closeList() { list.hidden = true; find.setAttribute('aria-expanded', 'false'); find.removeAttribute('aria-activedescendant'); }
 function mark() { [...list.children].forEach((e, i) => e.setAttribute('aria-selected', i === cur)); if (res.length) find.setAttribute('aria-activedescendant', 'f' + cur); }
 function lookup() {
@@ -681,8 +689,8 @@ function lookup() {
 }
 find.oninput = find.onfocus = lookup; find.onblur = closeList;
 find.onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (res.length) { cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + res.length) % res.length; mark(); } } else if (e.key === 'Enter') choose(cur); else if (e.key === 'Escape') { find.value = ''; closeList(); find.blur(); } };
-document.querySelectorAll('#views button').forEach(b => { b.onclick = () => { unslow(); tour = null; const v = b.dataset.v, d = v === 'ligo' && DETS[1]; if (d) setSite(d); setFoc(null); goal = d ? siteView() : { ...VIEWS[b.dataset.v], pitch: PITCH[b.dataset.v] }; }; });
-const scrub = e => { tour = null; const r = $('line').getBoundingClientRect(); t = clamp((e.clientX - r.left) / r.width * (TLAST + 22) - 10, start(), T1 - .5 * Math.min(1, rate)); hold = performance.now() + 2500; setPlay(playing); }; let hold = 0;
+document.querySelectorAll('#views button').forEach(b => { b.onclick = () => { endPlay(); unslow(); tour = null; const v = b.dataset.v, d = v === 'ligo' && DETS[1]; if (d) setSite(d); setFoc(null); goal = d ? siteView() : { ...VIEWS[b.dataset.v], pitch: PITCH[b.dataset.v] }; }; });
+const scrub = e => { endPlay(); tour = null; const r = $('line').getBoundingClientRect(); t = clamp((e.clientX - r.left) / r.width * (TLAST + 22) - 10, start(), T1 - .5 * Math.min(1, rate)); hold = performance.now() + 2500; setPlay(playing); }; let hold = 0;
 $('line').onpointerdown = e => { $('line').setPointerCapture(e.pointerId); scrub(e); }; $('line').onpointermove = e => { if (e.buttons) scrub(e); };
 
 const SMIN = .7 * KM, SMAX = 2e7, ov = $('ov'), ptr = new Map(); let moved = 0, pinch = 0;
@@ -746,7 +754,7 @@ addEventListener('resize', resize); resize(); moveBodies(); place(); tick(); set
 if (innerWidth < 860) $('side').open = false;
 
 /* ---------- loop ---------- */
-let prev = performance.now(), lastGW = null;
+let prev = performance.now();
 // Draw at most about 60 times a second, and not at all while paused with nothing moving.
 let wake = performance.now() + 2000; const stir = () => { wake = performance.now() + 1500; };
 for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'input', 'click', 'resize']) addEventListener(ev, stir, { capture: true, passive: true });
@@ -754,13 +762,12 @@ function frame(now) {
   requestAnimationFrame(frame);   // first, so that an error in one frame cannot stop the rest
   if (now - prev < 12) return; if (!playing && !goal && !zhold && !thold && now > wake) { prev = now; slowT = slowN = 0; return; }
   watchSpeed(now - prev); const dt = Math.min(.05, (now - prev) / 1000); prev = now;
-  if (tour && playing) stepTour(dt); const ga = nearGW(), la = ga && ga === lastGW && launch(ga); tick(); if (la) t += launch(ga) - la; lastGW = ga;   // only once the wave speed is the one used near mergers
-  passing(dt); tick(); if (thold) setRate(want * Math.exp(thold * dt * 4));
-  if (watch) { t = launch(watch) - lead * rate; if (!goal || Math.abs(Math.log(cam.S / goal.S)) < .05) watch = null; }
+  if (tour && playing) stepTour(dt); tick(); passing(dt); tick(); if (thold) setRate(want * Math.exp(thold * dt * 4));
+  if (watch) { t = launch(watch) - 2 * rate; if (!goal || Math.abs(Math.log(cam.S / goal.S)) < .05) watch = null; }
   if (playing && !(tour && tour.p === 0)) {
-    t += dt * rate; if (t >= T1) { t = T1; setPlay(false); toast('End of the catalog. Press Play mergers to see it again.'); }
-    if ($('skip').checked && !(tour && tour.p < 2) && now > hold && !watch && (cam.S > 3000 || want > .04) && !inSolar()) {
-      const by = cam.S < NEARBY; let a = Infinity; for (const e of GW) { const far = e.d / cam.S > VD, s = far ? e.t - (by ? 1.2 * want : (still > .5 ? 2 : 8) * rate) : launch(e) - 3 * rate; if (on[e.f] && e.t + (by ? 1e-5 : (far ? 6 : 3) * rate) > t) a = Math.min(a, s); if (far && on[e.f] && cam.S > 3000 && Math.hypot(e.x - cam.x, e.y - cam.y) < 1.5 * cam.S && launch(e) + 4 * rate > t) a = Math.min(a, launch(e) - 9 * rate); }   // a merger in view counts too
+    t += dt * rate; if (t >= T1) { t = T1; setPlay(false); toast(live && live !== 'all' ? 'The wave has passed Earth' : 'End of the catalog'); }
+    if ($('skip').checked && !live && !goal && cam.S < 1500 && now > hold && want > .04 && !inSolar()) {
+      const by = cam.S < NEARBY; let a = Infinity; for (const e of GW) if (on[e.f] && (by || e.d / cam.S > VD) && e.t + (by ? 1e-5 : 6 * rate) > t) a = Math.min(a, e.t - (by ? 1.2 * want : (still > .5 ? 2 : 8) * rate));
       if (a < Infinity && a - t > (by ? want : 6 * rate)) { const j = a - t; t += j; if (!by || j > 20 * want) toast(`Skipped ${dur(j * DAY)}`); }
     }
   }
