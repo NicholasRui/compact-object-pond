@@ -7,6 +7,7 @@ Downloaded 2026-12-16. Masses in solar masses. `python3 build_tables.py` rebuild
 | `gw_mergers.csv` | Cumulative GWTC through GWTC-6.0 (O1 to O4c), from GWOSC |
 | `em_black_holes.csv` | X-ray binaries, other non-GW BHs, Gaia BH1-27, isolated BH OGLE-2011-BLG-0462 |
 | `em_neutron_stars.csv` | Pulsars, double NSs, X-ray binaries, Gaia NS1 and Gaia NS candidates |
+| `supermassive_black_holes.csv` | 36 well-known supermassive black holes and their host galaxies (`python3 build_smbh.py`) |
 | `blackcat_transients.csv` | All 73 BlackCAT transients with its BH mass text, for cross-checking only |
 
 ## Using the tables
@@ -28,3 +29,5 @@ Downloaded 2026-12-16. Masses in solar masses. `python3 build_tables.py` rebuild
 - BlackCAT, astro.puc.cl/BlackCAT (Corral-Santana+ 2016, updated online)
 
 Corrections made to the stellar graveyard values are in `FIX` in `build_tables.py` and in the `note` column.
+
+Supermassive black holes: van den Bosch 2016 (ApJ 831, 134) for nearby galaxies; papers in the `source` column for the rest. Sgr A* and M87* are set in `html_version/app.js`. Host types and radii are rough and only used for drawing.

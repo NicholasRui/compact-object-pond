@@ -1,0 +1,37 @@
+name,aliases,ra,dec,redshift,comoving_distance_mpc,mass,mass_lo,mass_hi,host_type,host_radius_kpc,source,note
+Andromeda (M31),m31* ngc 224,10.68471,41.26875,,0.8,141000000.0,97700000.0,204000000.0,s,25,"van den Bosch 2016, method: star",
+M81,bode's galaxy m81* ngc 3031,148.88822,69.06529,,3.6,64600000.0,47900000.0,87100000.0,s,14,"van den Bosch 2016, method: gas",
+Centaurus A,ngc 5128 cen a,201.36506,-43.01911,,3.6,57500000.0,47900000.0,69200000.0,dj,18,"van den Bosch 2016, method: star",
+Sombrero (M104),ngc 4594,189.99763,-11.62305,,9.9,661000000.0,589000000.0,741000000.0,l,15,"van den Bosch 2016, method: star",
+M106,ngc 4258 maser,184.74008,47.30372,,7.3,38000000.0,35500000.0,40700000.0,b,20,"van den Bosch 2016, method: maser",
+Circinus Galaxy,eso 97-g13,213.29127,-65.33902,,2.8,1150000.0,912000.0,1450000.0,s,8,"van den Bosch 2016, method: maser",
+Perseus A,ngc 1275 3c 84,49.95067,41.5117,,70.0,955000000.0,603000000.0,1510000000.0,dj,40,"van den Bosch 2016, method: gas",
+NGC 4889,coma cluster caldwell 35,195.03374,27.97702,,102.0,20900000000.0,7590000000.0,57500000000.0,e,50,"van den Bosch 2016, method: star",
+Cygnus A,3c 405,299.86815,40.73392,0.0561,245.28,2570000000.0,1910000000.0,3470000000.0,ej,45,"van den Bosch 2016, method: gas",
+M77,ngc 1068 cetus a,40.66988,-0.01329,,15.9,8320000.0,4680000.0,14800000.0,b,15,"van den Bosch 2016, method: maser",
+NGC 1600,,67.91607,-5.0861,,64.0,17000000000.0,15500000000.0,18600000000.0,e,35,"van den Bosch 2016, method: star",
+M49,ngc 4472,187.44499,8.00041,,17.1,2510000000.0,2290000000.0,2750000000.0,e,30,"van den Bosch 2016, method: star",
+M60,ngc 4649,190.9167,11.55261,,16.5,4680000000.0,3720000000.0,5890000000.0,e,22,"van den Bosch 2016, method: star",
+M84,ngc 4374 3c 272.1,186.2656,12.88698,,18.5,933000000.0,832000000.0,1050000000.0,ej,18,"van den Bosch 2016, method: gas",
+NGC 1399,fornax cluster,54.62118,-35.45074,,20.9,871000000.0,427000000.0,1780000000.0,e,25,"van den Bosch 2016, method: star",
+Fornax A,ngc 1316,50.67412,-37.2082,,18.6,151000000.0,85100000.0,269000000.0,d,30,"van den Bosch 2016, method: star",
+Spindle (NGC 3115),caldwell 53,151.30824,-7.71858,,9.5,891000000.0,724000000.0,1100000000.0,l,10,"van den Bosch 2016, method: star",
+M105,ngc 3379,161.95667,12.58163,,10.7,417000000.0,324000000.0,537000000.0,e,10,"van den Bosch 2016, method: star",
+M32,ngc 221,10.67427,40.86517,,0.8,2450000.0,1580000.0,3800000.0,e,2,"van den Bosch 2016, method: star",
+NGC 1277,relic galaxy,49.96453,41.57341,,71.0,4680000000.0,3310000000.0,6610000000.0,l,6,"van den Bosch 2016, method: star",
+NGC 4151,eye of sauron seyfert,182.63572,39.4058,,20.0,64600000.0,53700000.0,77600000.0,b,14,"van den Bosch 2016, method: star",
+NGC 3842,leo cluster,176.00905,19.94982,,92.2,9120000000.0,6610000000.0,12600000000.0,e,45,"van den Bosch 2016, method: star",
+Abell 1836 BCG,,210.42444,-11.60699,0.0363,159.47,3720000000.0,3240000000.0,4270000000.0,e,40,"van den Bosch 2016, method: gas",
+IC 1459,,344.2942,-36.46222,,28.9,2450000000.0,2040000000.0,2950000000.0,e,20,"van den Bosch 2016, method: star",
+NGC 6251,,248.13321,82.53789,,108.4,617000000.0,427000000.0,891000000.0,ej,35,"van den Bosch 2016, method: gas",
+3C 120,,68.29623,5.35434,,141.4,53700000.0,38000000.0,75900000.0,lj,15,"van den Bosch 2016, method: reverb",
+NGC 4395,dwarf,186.45384,33.54675,,4.4,347000.0,100000.0,1200000.0,s,8,"van den Bosch 2016, method: gas",
+3C 273,pg 1226+023 quasar,187.2779,2.05241,0.1583,674.84,646000000.0,398000000.0,1050000000.0,qj,30,"van den Bosch 2016, method: reverb",
+Holmberg 15A,holm 15a abell 85,10.46029,-9.30313,0.0555,242.7,21600000000.0,19800000000.0,23900000000.0,e,60,Liepold+ 2025 (2501.01493),An earlier study found 40 billion solar masses.
+TON 618,quasar,187.10402,31.47712,2.219,5614.49,40700000000.0,,,q,30,Ge+ 2019 (1903.08830),Mass from emission-line widths. An older estimate is 66 billion solar masses.
+OJ 287,blazar,133.70365,20.10851,0.306,1255.36,18400000000.0,,,qj,30,Orbit model; disputed by Komossa+ 2023,May be two supermassive black holes orbiting each other. Another study finds only about 100 million solar masses.
+J0529-4351,smss brightest quasar,82.31586,-43.86446,3.962,7304.91,17000000000.0,,,q,25,Wolf+ 2024 (2402.15101),"The most luminous quasar known when found. Mass from emission-line widths, and possibly much lower."
+ULAS J1120+0641,quasar,170.0061,6.68994,7.085,8841.07,1350000000.0,,,q,10,Mg II estimate quoted in 2507.13489,Estimates range from 1 to 2.6 billion solar masses.
+ULAS J1342+0928,quasar,205.53375,9.47739,7.54,8991.52,780000000.0,,,q,10,Banados+ 2018 (1712.01860),Seen about 700 million years after the Big Bang.
+J0313-1806,quasar,48.43267,-18.11011,7.642,9023.61,1600000000.0,1200000000.0,2000000000.0,q,10,Wang+ 2021 (2101.03179),Seen about 670 million years after the Big Bang.
+GN-z11,,189.10605,62.24205,10.6,9761.55,1600000.0,800000.0,3200000.0,i,2,Maiolino+ 2024,Seen about 430 million years after the Big Bang. Another study argues for at least 11 million solar masses.
