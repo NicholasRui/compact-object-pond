@@ -54,9 +54,10 @@ input[type=range]{width:100%;accent-color:#3b8fb5;margin:4px 0 0}
 #dock figure{margin:0;min-width:0}#dock figcaption{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:12px}
 #dock canvas{width:100%}#trace{height:54px}#line{height:34px;cursor:pointer}
 #last{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.two{display:flex;gap:6px;margin-top:12px}.two button{flex:1;white-space:nowrap;padding:5px 6px;font-size:13px}#credits{flex:0 0 64px!important}
 #toast{position:fixed;left:50%;bottom:176px;transform:translateX(-50%);background:#0b1826;border:1px solid var(--line);border-radius:6px;padding:5px 12px;transition:opacity .4s;opacity:0;pointer-events:none}
 dialog{background:#0b1826;color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:620px;padding:20px 24px}
-dialog::backdrop{background:rgba(0,0,0,.6)}dialog h2{margin:0 0 8px;font-size:19px}dialog li{margin:6px 0}dialog ul{padding-left:18px}
+dialog a{color:var(--accent)}dialog::backdrop{background:rgba(0,0,0,.6)}dialog h2{margin:0 0 8px;font-size:19px}dialog li{margin:6px 0}dialog ul{padding-left:18px}
 [hidden]{display:none!important}
 @media(max-width:860px){#head{left:14px;top:66px;max-width:50%}#views button{white-space:nowrap}#dock figcaption span:first-child{white-space:nowrap}h1{font-size:17px}#views{left:10px;right:10px;top:10px;max-width:none}#views button{padding:5px 8px;font-size:12px}
 #search{left:10px;top:118px;width:230px}#bars{left:10px;top:164px;bottom:230px;max-height:340px;padding:6px}.bar{width:48px}.bar b{font-size:15px;width:44px;height:20px;line-height:20px}.ti b{margin-left:4px}.ticks{display:none}#side{top:66px;right:10px;width:190px;max-height:calc(100% - 270px)}#card{left:10px;right:10px;top:auto;bottom:196px;width:auto}
@@ -82,7 +83,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}dialog h2{margin:0 0 8px;font-size:19
 <label><input type="checkbox" id="disk" checked>Milky Way drawing</label>
 <label><input type="checkbox" id="skip" checked>Skip quiet stretches</label>
 <label class="sl"><span>Splash height <output id="hOut"></output></span><input type="range" id="hgt" min="0" max="3" step="0.1" value="1"></label>
-<button id="about" style="margin-top:12px;width:100%">What is real here?</button></div></details>
+<div class="two"><button id="about">What is real here?</button><button id="credits">About</button></div></div></details>
 <section id="card" hidden aria-live="polite"></section><div id="tip" hidden></div><div id="toast" role="status"></div>
 <section id="dock" aria-label="Clock and strain">
 <div id="ctl"><div class="row"><button id="play">Play mergers</button><button id="pause" aria-label="Pause">❚❚</button><span id="date" class="num"></span></div>
@@ -100,5 +101,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}dialog h2{margin:0 0 8px;font-size:19
 <li><b>The edge.</b> The rim is the cosmic microwave background, the farthest light we can see, at its true distance. Just beyond it is the edge of the observable universe, the farthest anything could have reached us from. The mottling is a cartoon, not the measured map.</li><li><b>Height.</b> Fronts drop as one over distance from the source, and their height at Earth is proportional to an estimated peak strain from the masses and distance (good to about a factor of two). It is softened close to the source.</li>
 <li><b>Missing.</b> 142 candidates have no published masses or distance. They appear only as gray ticks on the timeline. The small dots in the Galaxy are 4,324 other pulsars, with no mass in these tables.</li></ul>
 <button id="close">Close</button></dialog>
+<dialog id="abt"><h2>About</h2>
+<p>An interactive alternative to the LIGO "stellar graveyard" plot. It shows known black holes and neutron stars where they are, and the gravitational waves from their mergers on the way to Earth.</p>
+<p><b>This was vibe-coded using Claude</b>, Anthropic's AI model. The measurements come from published catalogs, but the code and some hand-entered values have not been checked by an expert. Please go to the original sources for anything that matters.</p>
+<p>Data: <a href="https://gwosc.org">GWOSC</a> (gravitational-wave catalogs through GWTC-6.0), the <a href="https://github.com/ageller/LIGO-Virgo-Mass-Plot_v2.0">stellar graveyard</a>, Gaia DR4, BlackCAT, P. Freire's neutron star mass list, the ATNF pulsar catalogue, van den Bosch (2016), JPL planetary elements and Natural Earth coastlines.</p>
+<button id="abtx">Close</button></dialog>
 <script src="data.js"></script><script src="earth.js"></script><script src="app.js"></script>
 </body></html>

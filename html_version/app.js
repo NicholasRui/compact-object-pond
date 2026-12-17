@@ -641,7 +641,7 @@ $('pause').onclick = () => setPlay(!playing);
 $('play').onclick = playMergers;
 $('tbar').oninput = e => setRate(RMIN * Math.exp(LR * e.target.value / 1000));
 $('hgt').oninput = e => { hk = +e.target.value; $('hOut').textContent = `${hk.toFixed(1)}×`; };
-$('about').onclick = () => $('dlg').showModal(); $('close').onclick = () => $('dlg').close();
+$('about').onclick = () => $('dlg').showModal(); $('credits').onclick = () => $('abt').showModal(); $('abtx').onclick = () => $('abt').close(); $('close').onclick = () => $('dlg').close();
 const norm = v => v.toLowerCase().replace(/^psr\s*/, '').replace(/[\s\-−–_+]/g, '');
 const INDEX = [...BODIES.map(b => [b.n, b.info.sub, () => b, b === SUN ? 'solar system' : '']), ...DETS.map(d => [d.n, d.info.sub, () => d, d.alt]), ...EM.map(o => [o.n, o.smbh ? o.g : o.g + (o.m ? `, ${o.m} M☉` : ''), () => o, o.alt]), ...GW.map(e => [e.n, `${e.m1} + ${e.m2} M☉`, () => e]),
   ...GAL.filter(g => DRAWN[g.n]).map(g => [g.n, 'Galaxy', () => ({ place: 1, n: g.n, x: g.q[0], y: g.q[1], S: Math.max(g.r * 2, g.d * .01) }), { M31: 'andromeda', M33: 'triangulum', LMC: 'large magellanic cloud', SMC: 'small magellanic cloud' }[g.n]]),
@@ -710,7 +710,7 @@ for (const [d, n] of [[10 * KM, '10 km'], [1e3 * KM, '1,000 km'], [1e6 * KM, '1 
   const el = document.createElement('span'); el.textContent = n; el.style.top = (Math.log(d / WIDE) - L0) / (L1 - L0) * 100 + '%'; $('zticks').append(el);
 }
 addEventListener('keydown', e => {
-  if (/INPUT|BUTTON|SUMMARY/.test(e.target.tagName) || $('dlg').open) return; const s = .15 * cam.S, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), mv = (a, b) => { goal = tour = null; cam.ox += (a * cy - b * sy) * s; cam.oy += (a * sy + b * cy) * s; };
+  if (/INPUT|BUTTON|SUMMARY/.test(e.target.tagName) || document.querySelector('dialog[open]')) return; const s = .15 * cam.S, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), mv = (a, b) => { goal = tour = null; cam.ox += (a * cy - b * sy) * s; cam.oy += (a * sy + b * cy) * s; };
   const k = { ArrowLeft: () => mv(-1, 0), ArrowRight: () => mv(1, 0), ArrowUp: () => mv(0, 1), ArrowDown: () => mv(0, -1), '+': () => zoom(.8, W / 2, H / 2), '=': () => zoom(.8, W / 2, H / 2), '-': () => zoom(1.25, W / 2, H / 2), ' ': () => setPlay(!playing), Escape: () => show(null), '/': () => find.focus(), '[': () => setRate(want / 2), ']': () => setRate(want * 2) }[e.key]; if (k) { e.preventDefault(); k(); }
 });
 function resize() {
