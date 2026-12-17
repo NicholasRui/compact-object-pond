@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compact Object Pond</title>
+<style>
+:root{--ink:#050a12;color-scheme:dark;--panel:rgba(8,16,27,.94);--line:#22364a;--text:#dbe7ee;--dim:#8da3b3;--accent:#8fe3d2;
+--gwbh:#35bdf8;--gwns:#f0963a;--embh:#f2487f;--emns:#e3ee9a;--gaia:#1fd1ac;--space:#b98cff;--time:#7af0d4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--text);font:14px/1.45 "Avenir Next","Segoe UI",Ubuntu,Cantarell,"Noto Sans",sans-serif}
+canvas{display:block}
+#gl,#ov{position:fixed;inset:0;width:100%;height:100%}
+#ov{touch-action:none;cursor:grab}#ov.drag{cursor:grabbing}#ov.hit{cursor:pointer}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--dim)}button[aria-pressed=true]{background:#17344a;border-color:#3b6c8a}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+#head{position:fixed;left:20px;top:16px;max-width:360px;pointer-events:none;text-shadow:0 1px 8px #000}
+h1{font-size:21px;line-height:1.2;margin:0 0 2px;font-weight:600}
+#where{color:var(--space);margin:0}
+#views{position:fixed;right:304px;top:16px;max-width:calc(100% - 550px);overflow-x:auto;scrollbar-width:none;display:flex;gap:5px;background:var(--panel);padding:6px;border-radius:10px}#views button{white-space:nowrap;padding:5px 8px;font-size:13px}
+#side{position:fixed;right:16px;top:16px;width:272px;scrollbar-width:thin;scrollbar-color:#2c4660 transparent;background:var(--panel);border-radius:10px;max-height:calc(100% - 200px);overflow:auto}
+#side>summary{padding:10px 14px;cursor:pointer;font-weight:600}
+#side .in{padding:0 14px 12px}
+#side label{display:flex;align-items:center;gap:8px;padding:2px 0;font-size:13px;cursor:pointer}
+#side .top{font-weight:600;margin-top:5px}#side .kid{padding:1px 0 1px 20px;font-size:12.5px}#side .ct{font-weight:400;margin-left:auto;color:var(--dim)}
+#side input[type=checkbox]{accent-color:#3b8fb5;margin:0}
+.sw{width:12px;height:12px;border-radius:50%;flex:none}
+.sw.bh{background:#000;border:2px solid var(--c)}.sw.ns{background:var(--c);width:8px;height:8px;margin:2px}
+.sl{display:block!important;margin-top:8px;border-top:1px solid var(--line);padding-top:8px!important}
+.sl span{display:flex;justify-content:space-between}.sl output{color:var(--dim)}
+input[type=range]{width:100%;accent-color:#3b8fb5;margin:4px 0 0}
+#search{position:fixed;left:16px;top:70px;width:290px;z-index:3}#find{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+#found{list-style:none;margin:4px 0 0;padding:4px;background:#0b1826;border:1px solid var(--line);border-radius:8px}#found li{display:flex;justify-content:space-between;gap:12px;padding:5px 8px;border-radius:5px;cursor:pointer;white-space:nowrap}
+#found li span{color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis}#found li[aria-selected=true],#found li:not(.none):hover{background:#17344a}#found .none{color:var(--dim);cursor:default}
+#bars{position:fixed;left:16px;top:118px;bottom:176px;max-height:480px;background:var(--panel);border-radius:10px;padding:6px 8px 8px;display:flex}
+.bar{display:flex;flex-direction:column;gap:6px;align-items:flex-start;width:94px}.bar b{width:80px;height:30px;line-height:30px;font-size:27px;font-weight:600;white-space:nowrap}
+.sp b{color:var(--space)}.ti b{color:var(--time);margin-left:8px}.sp input{accent-color:var(--space)}.ti input{accent-color:var(--time)}.sp button{border-color:#57417d;color:var(--space)}.ti button{border-color:#2f6b60;color:var(--time)}.ti button,.ti .mid{margin-left:8px}.ti .mid{width:calc(100% - 8px)}
+.bar button{width:34px;height:30px;padding:0;font-size:19px;line-height:1;touch-action:none;user-select:none}
+.mid{position:relative;flex:1;min-height:0;width:100%}.mid input{writing-mode:vertical-lr;width:34px;height:100%;margin:0;touch-action:none;cursor:ns-resize}
+.ticks{position:absolute;left:36px;top:9px;bottom:9px;right:0}.ticks span{position:absolute;transform:translateY(-50%);font-size:11px;color:var(--dim);white-space:nowrap;pointer-events:none}
+#card{position:fixed;left:232px;top:118px;width:290px;background:var(--panel);border-radius:10px;padding:12px 14px}
+#card h2{font-size:16px;margin:0 26px 2px 0;overflow-wrap:anywhere}#card p{margin:0 0 8px;color:var(--dim)}
+#card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}#card dt{color:var(--dim)}#card dd{margin:0;text-align:right}
+#card .x{position:absolute;right:8px;top:8px;border:0;padding:2px 8px}#card .go{margin-top:8px;width:100%}
+#card .note{margin:8px 0 0}
+#tip{position:fixed;pointer-events:none;background:#0b1826;border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap}
+#dock{position:fixed;left:16px;right:16px;bottom:14px;background:var(--panel);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:276px 1fr;gap:4px 16px}
+#ctl{grid-row:span 2}
+#ctl .row{display:flex;gap:8px;align-items:center}#date{font-size:16px;font-weight:600;line-height:1.2}#rOut{color:var(--time);margin-top:6px}#ctl .row{min-height:40px}
+#play{flex:none;white-space:nowrap;padding:5px 9px;background:#17344a;border-color:#3b6c8a}#pause{width:34px;height:33px;padding:0;flex:none;font-size:12px}
+#dock figure{margin:0;min-width:0}#dock figcaption{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:12px}
+#dock canvas{width:100%}#trace{height:54px}#line{height:34px;cursor:pointer}
+#last{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:176px;transform:translateX(-50%);background:#0b1826;border:1px solid var(--line);border-radius:6px;padding:5px 12px;transition:opacity .4s;opacity:0;pointer-events:none}
+dialog{background:#0b1826;color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:620px;padding:20px 24px}
+dialog::backdrop{background:rgba(0,0,0,.6)}dialog h2{margin:0 0 8px;font-size:19px}dialog li{margin:6px 0}dialog ul{padding-left:18px}
+[hidden]{display:none!important}
+@media(max-width:860px){#head{left:14px;top:66px;max-width:50%}#views button{white-space:nowrap}#dock figcaption span:first-child{white-space:nowrap}h1{font-size:17px}#views{left:10px;right:10px;top:10px;max-width:none}#views button{padding:5px 8px;font-size:12px}
+#search{left:10px;top:118px;width:230px}#bars{left:10px;top:164px;bottom:230px;max-height:340px;padding:6px}.bar{width:48px}.bar b{font-size:15px;width:44px;height:20px;line-height:20px}.ti b{margin-left:4px}.ticks{display:none}#side{top:66px;right:10px;width:190px;max-height:calc(100% - 270px)}#card{left:10px;right:10px;top:auto;bottom:196px;width:auto}
+#dock{left:10px;right:10px;bottom:10px;grid-template-columns:1fr;padding:8px 10px}#ctl{grid-row:auto;display:flex;gap:12px;align-items:center}#ctl .sl{border:0;margin:0;padding:0!important;flex:1}#toast{bottom:210px}#trace{height:40px}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="ov" tabindex="0" aria-label="Map of black holes and neutron stars. Drag to pan, scroll to zoom, arrow keys pan, plus and minus zoom."></canvas>
+<header id="head"><h1>Compact Object Pond</h1><p id="where" class="num"></p></header>
+<nav id="views" aria-label="Zoom to">
+<button data-v="ligo">LIGO Livingston</button><button data-v="earth">Earth</button><button data-v="solar">Solar System</button><button data-v="sun">Nearby</button><button data-v="mw">Milky Way</button><button data-v="lg">Local Group</button><button data-v="cosmos">Cosmos</button><button data-v="edge">Universe</button></nav>
+<div id="search"><input id="find" type="text" placeholder="Search, e.g. Cyg X-1" autocomplete="off" spellcheck="false" role="combobox" aria-label="Search objects" aria-controls="found" aria-expanded="false"><ul id="found" role="listbox" hidden></ul></div>
+<div id="bars"><div class="bar sp" id="zoom" role="group" aria-label="Space: width of the view"><b>space</b><button id="zin" aria-label="Zoom in">+</button>
+<div class="mid"><input type="range" id="zbar" min="0" max="1000" step="1" aria-label="Width of the view"><div id="zticks" class="ticks" aria-hidden="true"></div></div>
+<button id="zout" aria-label="Zoom out">−</button></div>
+<div class="bar ti" role="group" aria-label="Time: clock speed"><b>time</b><button id="tslow" aria-label="Slower">«</button>
+<div class="mid"><input type="range" id="tbar" min="0" max="1000" step="1" aria-label="Clock speed"><div id="tticks" class="ticks" aria-hidden="true"></div></div>
+<button id="tfast" aria-label="Faster">»</button></div></div>
+<details id="side" open><summary>Show</summary><div class="in">
+<div id="filters"></div>
+<label style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><input type="checkbox" id="stars" checked>Companion stars</label>
+<label><input type="checkbox" id="disk" checked>Milky Way drawing</label>
+<label><input type="checkbox" id="skip" checked>Skip quiet stretches</label>
+<label class="sl"><span>Splash height <output id="hOut"></output></span><input type="range" id="hgt" min="0" max="3" step="0.1" value="1"></label>
+<button id="about" style="margin-top:12px;width:100%">What is real here?</button></div></details>
+<section id="card" hidden aria-live="polite"></section><div id="tip" hidden></div><div id="toast" role="status"></div>
+<section id="dock" aria-label="Clock and strain">
+<div id="ctl"><div class="row"><button id="play">Play mergers</button><button id="pause" aria-label="Pause">❚❚</button><span id="date" class="num"></span></div>
+<div id="rOut" class="num"></div></div>
+<figure><figcaption><span id="span"></span><span id="last"></span></figcaption><canvas id="trace"></canvas></figure>
+<figure><canvas id="line" aria-label="Timeline of all detections, click to jump"></canvas></figure></section>
+<dialog id="dlg"><h2>What is real here?</h2><ul>
+<li><b>Places.</b> Milky Way objects sit at their measured sky position and distance, including height above the disk. The spiral itself is a cartoon. Beyond the Galaxy everything is flattened onto the sheet at its true distance. <b>Mergers have the right distance but an arbitrary direction</b>, because the catalog table has no sky positions (GW170817 is the exception).</li>
+<li><b>Solar System.</b> The Sun, planets and Moon have their true sizes and distances once you are close enough; from afar they are enlarged to stay visible. Planets are where they really were on the date shown, on their real elliptical orbits, good to a fraction of a degree for recent centuries. The plane of the planets is laid flat on the sheet, though it is really tilted about 60° to the Milky Way. The Moon is on a circular orbit.</li>
+<li><b>LIGO.</b> The detectors are at their real places with their real arm lengths and directions. The globe is turned so the chosen site is on top, and day and night follow the real time unless the clock is too fast. Buildings are a cartoon. When a wave passes, the arms change length by about 10²⁰ times more than they really did; below about 70 milliseconds per second they move in step with the clock.</li>
+<li><b>Time.</b> Everything runs on one clock, set by the time bar. Binaries turn at their real periods and pulsars flash once per real rotation. Anything faster than about three turns a second on screen is smeared along its orbit, more evenly the faster it really is. In a smeared pair, both objects keep their own size and their own orbit around the shared center of mass. Orbit widths are compressed, and orientations are arbitrary.</li>
+<li><b>Sizes.</b> At any one zoom, black holes and neutron stars share one scale: Schwarzschild radius for black holes, 12 km for neutron stars. Companion stars and supermassive black holes are not to scale. Their host galaxies are cartoons of the right kind at roughly the right size.</li>
+<li><b>Mergers.</b> Each wave reaches the Milky Way on the date it was detected. The final spiral-in follows the leading-order equations of general relativity, so it is a blur at a day per second; "Zoom to it" slows the clock to 20 milliseconds per second so you can see the last orbits. Far out, distant pairs are only dots until shortly before they merge.</li>
+<li><b>Waves.</b> A real wave is only tens of thousands of kilometers long, far too thin to see from a distance, so from afar each one is drawn as a thin bright front. Close to Earth it becomes the computed chirp at its true wavelength, a few thousand kilometers from crest to crest (only the last fifth of a second is drawn). Distances are comoving, where waves move at constant speed. In "Play mergers" they move at the true speed of light until the final approach to Earth. Otherwise they are sped up in wide views and slowed down up close when you could not follow them.</li>
+<li><b>The edge.</b> The rim is the cosmic microwave background, the farthest light we can see, at its true distance. Just beyond it is the edge of the observable universe, the farthest anything could have reached us from. The mottling is a cartoon, not the measured map.</li><li><b>Height.</b> Fronts drop as one over distance from the source, and their height at Earth is proportional to an estimated peak strain from the masses and distance (good to about a factor of two). It is softened close to the source.</li>
+<li><b>Missing.</b> 142 candidates have no published masses or distance. They appear only as gray ticks on the timeline. The small dots in the Galaxy are 4,324 other pulsars, with no mass in these tables.</li></ul>
+<button id="close">Close</button></dialog>
+<script src="data.js"></script><script src="earth.js"></script><script src="app.js"></script>
+</body></html>
