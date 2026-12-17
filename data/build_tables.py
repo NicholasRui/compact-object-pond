@@ -147,7 +147,7 @@ for line in (R / "freire_NS_masses.txt").read_text().splitlines():
         comp = "J0737-3039B" if n == "J0737-3039A" else n + "c"
         add(comp, comp, "DNS", *freire(t[7]), "candidate" if typ == "cDNS" else "measured", F, "Freire NS_masses.txt", note)
 for v in em.values():
-    if v["type"] == "NS":
+    if v["type"] == "NS" and "6328149636482597888" not in v["commonName"]:  # = Gaia NS1 (J1432-1021), already listed
         n = clean(v["commonName"]).removeprefix("PSR ")
         k = ALIAS.get(key(n), key(n))
         lo, hi = sorted((v["error_low"], v["error_high"]))
