@@ -1,0 +1,1 @@
+Attempt to make a fun LIGO visualization which is an alternative to the stellar graveyard plot

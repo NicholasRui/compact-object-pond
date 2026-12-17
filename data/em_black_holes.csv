@@ -1,0 +1,76 @@
+name,category,mass,mass_lo,mass_hi,status,include,reference,source,note
+IC 10 X-1,Extragalactic Persistent XRB,23.1,,,lower_limit,True,https://arxiv.org/pdf/0802.2716,stellar graveyard EMdata.json,minimum mass 23.1+/-2.1 for a 17 Msun WR star (0802.2716); 80 in the graveyard file is a placeholder
+NGC 300 X-1,Extragalactic Persistent XRB,20,16,24,measured,True,https://arxiv.org/pdf/1001.4616,stellar graveyard EMdata.json,
+LMC X-1,Extragalactic Persistent XRB,10.91,9.36,12.46,measured,True,https://arxiv.org/pdf/0810.3447,stellar graveyard EMdata.json,
+LMC X-3,Extragalactic Persistent XRB,6.98,6.42,7.54,measured,True,https://arxiv.org/pdf/1402.0085,stellar graveyard EMdata.json,
+M33 X-7,Extragalactic Persistent XRB,15.65,14.2,17.1,measured,True,https://arxiv.org/pdf/0710.3165,stellar graveyard EMdata.json,
+VFTS 243,Extragalactic XR-Quiet Binary,9,,,lower_limit,True,https://www.eso.org/public/archives/releases/sciencepapers/eso2210/eso2210a.pdf,stellar graveyard EMdata.json,at least 9 Msun (2207.07675)
+Cyg X-1,Galactic Persistent XRB,21.2,19.0,23.4,measured,True,https://arxiv.org/abs/2102.09091,stellar graveyard EMdata.json,
+V723 Mon-c,Galactic Mass Gap XRB,3.04,2.98,3.1,refuted,False,https://arxiv.org/abs/2101.02212,stellar graveyard EMdata.json,"companion is a luminous subgiant, not a BH (2203.06348)"
+2MASS J05215658+4359220,Galactic Mass Gap XRB,3.3,2.6,6.1,candidate,True,https://arxiv.org/abs/1806.02751,stellar graveyard EMdata.json,
+NGC 3201-1,Galactic Mass Gap XRB,4.32,,,lower_limit,True,https://arxiv.org/abs/1909.04050,stellar graveyard EMdata.json,minimum mass (M sin i); 80 in the graveyard file is a placeholder
+NGC 3201-2,Galactic Mass Gap XRB,7.18,,,lower_limit,True,https://arxiv.org/abs/1909.04050,stellar graveyard EMdata.json,minimum mass (M sin i); 80 in the graveyard file is a placeholder
+MAXI J1820+070,Galactic XRB,7.5,5.7,9.3,measured,True,https://arxiv.org/pdf/2003.02360,stellar graveyard EMdata.json,
+MAXI J1305-704,Galactic XRB,8.9,7.9,10.5,measured,True,https://arxiv.org/pdf/2104.07042,stellar graveyard EMdata.json,
+MAXI J1348-630,Galactic XRB,14.8,13.9,15.7,measured,True,https://arxiv.org/abs/2211.06271,stellar graveyard EMdata.json,
+Swift J1727.8-1613,Galactic XRB,3.12,,,lower_limit,True,https://arxiv.org/pdf/2408.13310,stellar graveyard EMdata.json,M > 3.12+/-0.10 (2408.13310); graveyard file plots the limit as a measurement
+SLX 1746-331,Galactic XRB,5.5,1.9,9.1,measured,True,https://iopscience.iop.org/article/10.3847/2041-8213/ad3640,stellar graveyard EMdata.json,
+V404 Cygni,Galactic XRB Triple,9,8.4,9.2,measured,True,https://arxiv.org/pdf/2404.03719,stellar graveyard EMdata.json,
+4U 1543-47,Galactic XRB,9.4,8.4,10.4,measured,True,https://arxiv.org/pdf/1006.2834,stellar graveyard EMdata.json,
+GX 339-4,Galactic XRB,5.9,2.3,9.5,measured,True,https://arxiv.org/pdf/1708.04667,stellar graveyard EMdata.json,
+A0620-00,Galactic XRB,5.86,5.62,6.1,measured,True,https://arxiv.org/pdf/1708.08209,stellar graveyard EMdata.json,
+H1705-25,Galactic XRB,6.4,4.9,7.9,measured,True,https://arxiv.org/pdf/astro-ph/9707242,stellar graveyard EMdata.json,
+GS 1354-64,Galactic XRB,7.6,6.9,8.3,measured,True,https://iopscience.iop.org/article/10.1088/0067-0049/181/1/238/pdf,stellar graveyard EMdata.json,
+GS 2000+25,Galactic XRB,7.15,5.5,8.8,measured,True,https://iopscience.iop.org/article/10.1086/380215/pdf,stellar graveyard EMdata.json,
+GRO J0422+32,Galactic XRB,10.4,,,measured,True,https://academic.oup.com/mnras/article/374/2/657/988643,stellar graveyard EMdata.json,no uncertainty in the graveyard file; BlackCAT lists 2-15
+GRO J1655-40,Galactic XRB,5.31,5.24,5.38,measured,True,https://arxiv.org/pdf/1309.3652,stellar graveyard EMdata.json,
+GRS 1009-45,Galactic XRB,8.5,,,measured,True,https://ui.adsabs.harvard.edu/abs/2011AAS...21714304M/abstract,stellar graveyard EMdata.json,no uncertainty in the graveyard file; BlackCAT lists >=4.4
+GRS 1124-683,Galactic XRB,11.0,9.6,13.1,measured,True,https://arxiv.org/pdf/1601.00616,stellar graveyard EMdata.json,
+GRS1915+105,Galactic XRB,11.2,9.2,13.2,measured,True,https://arxiv.org/pdf/2309.15027,stellar graveyard EMdata.json,
+XTE J1118+480,Galactic XRB,7.55,6.9,8.2,measured,True,https://arxiv.org/pdf/1211.2786,stellar graveyard EMdata.json,
+XTE J1550-564,Galactic XRB,10.5,9.5,11.5,measured,True,https://academic.oup.com/mnras/article/428/2/1704/1008943,stellar graveyard EMdata.json,
+XTE J1650-500,Galactic XRB,5.1,,,measured,True,https://arxiv.org/pdf/0810.0237,stellar graveyard EMdata.json,no uncertainty in the graveyard file; BlackCAT lists <=7.3
+XTE J1819-254,Galactic XRB,6.4,5.8,7.0,measured,True,https://arxiv.org/pdf/1401.4190,stellar graveyard EMdata.json,
+XTE J1859+226,Galactic XRB,7.8,5.9,9.7,measured,True,https://arxiv.org/pdf/2209.10395,stellar graveyard EMdata.json,
+GRS 1716-249,Galactic XRB Unconfirmed,6.4,4.4,9.6,candidate,True,https://arxiv.org/pdf/2310.11561,stellar graveyard EMdata.json,
+3A 1524-617,Galactic XRB Unconfirmed,5.8,3.4,8.8,candidate,True,https://arxiv.org/pdf/2311.08480,stellar graveyard EMdata.json,
+XTE J1817-330,Galactic XRB Unconfirmed,6,4,10,candidate,True,https://arxiv.org/pdf/0707.4155,stellar graveyard EMdata.json,
+XTE J1752-223,Galactic XRB Unconfirmed,9.5,8.0,11.0,candidate,True,https://arxiv.org/pdf/1103.0531,stellar graveyard EMdata.json,
+MAXI J1659-152,Galactic XRB Unconfirmed,12.5,2,23,candidate,True,"https://arxiv.org/pdf/1103.0531, https://iopscience.iop.org/article/10.1088/0004-637X/736/1/22/pdf",stellar graveyard EMdata.json,
+MAXI J1803-298,Galactic XRB Unconfirmed,8,3,13,candidate,True,"https://arxiv.org/pdf/2201.09896, https://arxiv.org/pdf/2202.00479",stellar graveyard EMdata.json,
+Swift J1357.2-0933,Galactic XRB Unconfirmed,12.4,8.8,16,candidate,True,https://arxiv.org/pdf/1603.08920,stellar graveyard EMdata.json,
+Swift J1728.9-3613,Galactic XRB Unconfirmed,4.6,,,lower_limit,True,https://arxiv.org/pdf/2210.13748,stellar graveyard EMdata.json,"M > 4.6, from X-ray spectral fitting (2210.13748)"
+Swift J1753.5-0127,Galactic XRB Unconfirmed,8.8,7.5,10.1,candidate,True,https://arxiv.org/pdf/2501.12463,stellar graveyard EMdata.json,
+Gaia18ajz,Microlensing BH,8,4.9,11.1,candidate,True,https://arxiv.org/pdf/2403.09006,stellar graveyard EMdata.json,two solutions: 4.9 +5.4/-2.3 or 11.1 +10.3/-4.7 (2403.09006); 8 is the graveyard file's midpoint
+Gaia BH1,Gaia BH,8.69,8.49,8.89,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 4373465352415301632
+Gaia BH2,Gaia BH,8.89,8.74,9.04,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 5870569352746779008
+Gaia BH3,Gaia BH,31.11,30.51,31.73,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 4318465066420528000
+Gaia BH4,Gaia BH,8.89,8.61,9.6,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 6081751760764752640
+Gaia BH5,Gaia BH,12.84,8.04,20.42,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 269409795101728128
+Gaia BH6,Gaia BH,9.8,8.23,11.47,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 482419939396318208
+Gaia BH7,Gaia BH,14.3,12.73,16.22,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 1107730481491145216
+Gaia BH8,Gaia BH,11.01,10.4,11.65,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 1857856724589659776
+Gaia BH9,Gaia BH,10.23,7.91,13.62,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 1967933059893033472
+Gaia BH10,Gaia BH,8.88,7.38,10.85,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 2047645660063606144
+Gaia BH11,Gaia BH,7.87,6.95,8.92,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 2078568806098099840
+Gaia BH12,Gaia BH,9.4,8.99,9.82,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 2898663433685425024
+Gaia BH13,Gaia BH,6.03,4.93,7.57,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 3454703849879783936
+Gaia BH14,Gaia BH,9.74,9.01,10.57,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 4103755493819511168
+Gaia BH15,Gaia BH,37.4,35.7,39.1,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 4144158418573343744
+Gaia BH16,Gaia BH,7.59,6.71,8.57,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 4235627310590648832
+Gaia BH17,Gaia BH,7.82,6.53,9.29,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 4306674419080509312
+Gaia BH18,Gaia BH,17.23,16.55,17.94,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 4631221011454900864
+Gaia BH19,Gaia BH,7.05,6.39,7.81,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 4649839827835173120
+Gaia BH20,Gaia BH,7.82,7.11,8.63,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 4794771545020267136
+Gaia BH21,Gaia BH,10.24,9.51,11.03,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 4967649197068254080
+Gaia BH22,Gaia BH,12.14,10.36,14.14,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 5318768172295153664
+Gaia BH23,Gaia BH,7.49,5.71,9.59,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 5370984769776187008
+Gaia BH24,Gaia BH,9.16,8.03,10.51,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 5599968713481553664
+Gaia BH25,Gaia BH,7.37,6.76,8.04,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 5842914917272391424
+Gaia BH26,Gaia BH,8.13,7.34,9.0,measured,True,https://arxiv.org/abs/2612.04279,"Gaia DR4 BH paper, table 'solid' candidates",Gaia DR4 6905816175086865792
+Gaia BH27,Gaia BH,8.9,8.6,9.2,withdrawn_preprint,True,https://arxiv.org/abs/2612.05617,arXiv:2612.05617v1 abstract,v2 (2026-12-07) withdraws the paper: 'Temporarily withdrawn pending consultation with collaborators'
+OGLE-2011-BLG-0462,Isolated (microlensing),7.15,6.32,7.98,measured,True,https://arxiv.org/abs/2503.07820,paper,"Sahu+2025, 7.15+/-0.83; newest analysis, used as the single plotted point"
+OGLE-2011-BLG-0462,Isolated (microlensing),7.1,5.8,8.4,alternative,False,https://arxiv.org/abs/2201.13296,paper,"Sahu+2022, discovery, 7.1+/-1.3"
+OGLE-2011-BLG-0462,Isolated (microlensing),3.79,3.22,4.41,alternative,False,https://arxiv.org/abs/2202.01903,paper,"Lam+2022, default-weight solution, 3.79 +0.62/-0.57"
+OGLE-2011-BLG-0462,Isolated (microlensing),2.15,1.61,2.82,alternative,False,https://arxiv.org/abs/2202.01903,paper,"Lam+2022, equal-weight solution, 2.15 +0.67/-0.54"
+OGLE-2011-BLG-0462,Isolated (microlensing),6.03,4.99,7.22,alternative,False,https://arxiv.org/abs/2308.03302,paper,"Lam & Lu 2023, re-analysis superseding Lam+2022, 6.03 +1.19/-1.04"

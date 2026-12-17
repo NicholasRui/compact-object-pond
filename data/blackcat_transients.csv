@@ -1,0 +1,74 @@
+id,name,dynamically_confirmed,bh_mass_text,url
+1,Cen X-2,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=1
+2,4U 1630-472 Nor X-1,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=2
+3,4U 1543-475 IL Lup,True,8.4 – 10.4 Orosz1998 Orosz2003,https://www.astro.puc.cl/BlackCAT/info.php?id=3
+4,4U 1755-338 V4134 Sgr,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=4
+5,1H 1659-487 GX 339-4 = V821 Ara,True,2.3 – 9.5 Heida2017,https://www.astro.puc.cl/BlackCAT/info.php?id=5
+6,3A 1524-617 KY TrA,False,5.8 +3.0 -2.4 YanesRizo2023,https://www.astro.puc.cl/BlackCAT/info.php?id=6
+7,3A 0620-003 N Mon 1975 = V616 Mon,True,6.6±0.3 Cantrell2010,https://www.astro.puc.cl/BlackCAT/info.php?id=7
+8,H 1743-322 XTE J1746-322 = IGR J17464-3213,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=8
+9,H 1705-250 N Oph 1977 = V2107 Oph,True,4.9 – 7.9 Harlaftis1997,https://www.astro.puc.cl/BlackCAT/info.php?id=9
+10,SLX 1746-331,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=10
+11,EXO 1846-031,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=11
+12,GS 1354-64 BW Cir,True,≥7.6±0.7 Casares2009,https://www.astro.puc.cl/BlackCAT/info.php?id=12
+13,GS 2000+251 QZ Vul,True,5.5 – 8.8 Ioannou2004,https://www.astro.puc.cl/BlackCAT/info.php?id=13
+14,GS 1734-275 GRO 1735-27 = KS 1732-273,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=14
+15,GS 2023+338 V404 Cyg,True,9 +0.2 -0.6 Khargharia2010,https://www.astro.puc.cl/BlackCAT/info.php?id=15
+16,GRS 1124-684 N Mus 1991 = GU Mus,True,11.0 +2.1 -1.4 Wu2016,https://www.astro.puc.cl/BlackCAT/info.php?id=16
+17,GRO J0422+32 V518 Per,True,2 – 15 Casares1995c Webb2000 Beekman1997,https://www.astro.puc.cl/BlackCAT/info.php?id=17
+18,GRS 1915+105 V1487 Aql,True,12 11.2±2 Reid2023 Steeghs2013 Reid2014,https://www.astro.puc.cl/BlackCAT/info.php?id=18
+19,GRS 1009-45 N Vel 1993 = MM Vel,True,≥4.4 Filippenko1999,https://www.astro.puc.cl/BlackCAT/info.php?id=19
+20,GRS 1716-249 N Oph 1993 = V2293 Oph,False,6.4 +3.2 -2.0 Casares2023,https://www.astro.puc.cl/BlackCAT/info.php?id=20
+21,GRO J1655-40 N Sco 1994 = V1033 Sco,True,6±0.4 Shahbaz2003a,https://www.astro.puc.cl/BlackCAT/info.php?id=21
+22,GRS 1730-312 KS 1730-312,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=22
+23,XTE J1856+053,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=23
+24,GRS 1739-278 V2606 Oph,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=24
+25,GRS 1737-31,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=25
+26,XTE J1755-324,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=26
+27,XTE J1550-564 V381 Nor,True,7.8 – 15.6 Orosz2011a Orosz2002,https://www.astro.puc.cl/BlackCAT/info.php?id=27
+28,XTE J1748-288,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=28
+29,XTE J2012+381,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=29
+30,SAX J1819.3-2525 V4641 Sgr,True,6.4±0.6 MacDonald2014,https://www.astro.puc.cl/BlackCAT/info.php?id=30
+31,XTE J1859+226 V406 Vul,True,>5.42 8±2 Corral-Santana2011 YanesRizo2022,https://www.astro.puc.cl/BlackCAT/info.php?id=31
+32,XTE J1118+480 KV UMa,True,6.9 – 8.2 Khargharia2013,https://www.astro.puc.cl/BlackCAT/info.php?id=32
+33,XTE J1650-500,True,≤7.3 Orosz2004,https://www.astro.puc.cl/BlackCAT/info.php?id=33
+34,SAX J1711.6-3808,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=34
+35,XTE J1908+094,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=35
+36,XTE J1720-318 V1228 Sco,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=36
+37,IGR J17091-3624 SAX J1709.1-3624,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=37
+38,IGR J17098-3628,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=38
+39,Swift J1753.5-0127,False,8.8±1.3 7.4±1.2 YanesRizo2025 Shaw2016,https://www.astro.puc.cl/BlackCAT/info.php?id=39
+40,XTE J1818-245,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=40
+41,XTE J1726-476 IGR J17269-4737,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=41
+42,XTE J1817-330,False,?6 +4 -2 Sala2007,https://www.astro.puc.cl/BlackCAT/info.php?id=42
+43,IGR J17497-2821,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=43
+44,Swift J174540.2-290005,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=44
+45,Swift J1842.5-1124,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=45
+46,Swift J1539.2-6227,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=46
+47,XTE J1652-453,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=47
+48,XTE J1752-223 V5678 Sgr,False,?9.5±1.1,https://www.astro.puc.cl/BlackCAT/info.php?id=48
+49,MAXI J1659-152 V2862 Oph,False,Yamaoka2012,https://www.astro.puc.cl/BlackCAT/info.php?id=49
+50,Swift J1357.2-0933,False,12.4±3.6 MataSanchez2015 Casares2016,https://www.astro.puc.cl/BlackCAT/info.php?id=50
+51,MAXI J1543-564,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=51
+52,MAXI J1836-194,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=52
+53,MAXI J1305-704,True,8.9 +1.6 -1.0 MataSanchez2021,https://www.astro.puc.cl/BlackCAT/info.php?id=53
+54,Swift J1910.2-0546 MAXI J1910-057,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=54
+55,Swift J174510.8-262411,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=55
+56,Swift J1753.7-2544,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=56
+57,MAXI J1828-249,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=57
+58,IGR J17451-3022,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=58
+59,IGR J17454-2919,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=59
+60,MAXI J1535-571 GRB 170902A,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=60
+61,Swift J1658.2-4242,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=61
+62,MAXI J1813-095,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=62
+63,MAXI J1820+070 ASASSN-18ey = V3721 Oph,True,5.71 – 8.10 (8.40± 0.77 0.70 if adopted i=63º) Torres2020,https://www.astro.puc.cl/BlackCAT/info.php?id=63
+64,MAXI J1631-479,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=64
+65,MAXI J1810-222,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=65
+66,Swift J1728.9-3613 MAXI J1728-360,False,>4.6 Saha2023,https://www.astro.puc.cl/BlackCAT/info.php?id=66
+67,MAXI J1348-630,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=67
+68,MAXI J0637-430,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=68
+69,AT 2019wey SRGA J043520.9+552226 = ZTF19acwrvzk = ATLAS19bcxp,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=69
+70,MAXI J1803-298,False,3 - 10 3.5 - 12.5 MataSanchez2022 Jana2022,https://www.astro.puc.cl/BlackCAT/info.php?id=70
+71,Swift J1727.8-1613,True,>3.1±0.1 MataSanchez2024a,https://www.astro.puc.cl/BlackCAT/info.php?id=71
+72,Swift J151857.0-572147,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=72
+73,MAXI J1744-294,False,,https://www.astro.puc.cl/BlackCAT/info.php?id=73

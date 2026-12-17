@@ -1,0 +1,63 @@
+#
+#   Copyright (c) 2021-2022 Lami Suleiman, Morgane Fortin
+#
+#   This file is part of CompOSE
+#
+#   CompOSE is free software; you can redistribute it and/or modify
+#   it under the terms of the GNU General Public License as published by
+#   the Free Software Foundation; either version 2 of the License, or
+#   (at your option) any later version.
+#
+#   CompOSE is distributed in the hope that it will be useful,
+#   but WITHOUT ANY WARRANTY; without even the implied warranty of
+#   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#   GNU General Public License for more details.
+#
+#   You should have received a copy of the GNU General Public License
+#   along with CompOSE; if not, write to the Free Software
+#   Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+# Measured Neutron Star masses for Milisecond Pulsars
+# Data used in Fig.1 of Suleiman et al. PRC 2021.
+# We present 27 sources not in Double Neutron Star binary with frequency f>50 Hz (P<20).
+
+#! The columns are:
+#! (i) pulsar mass (in solar masses)
+#! (ii) minus error in mass (in solar masses)
+#! (iii) plus error in mass (in solar masses)
+#! (iv) pulsar name
+
+1.14    0.25    0.43    J1741$+$1351
+1.24    0.11    0.11    J1802$-$2124
+1.29    0.09    0.1     J1918$-$0642
+1.34    0.15    0.17    J1949$+$3106
+1.35    0.07    0.07    J1713$+$0747
+1.353   0.017   0.014   J2234$+$0611
+1.37	0.1	    0.13    B1855$+$09
+1.38    0.13    0.12    J2043$+$1711
+1.4     0.2     0.3     J1933$-$6211
+1.40    0.18    0.21    J2053$+$4650
+1.4401  0.0015  0.0015  J0337$+$1715
+1.44	0.07	0.07    J0437$-$4715
+1.45	0.03	0.03    J1909$-$3744
+1.47	0.06	0.07    J1738$+$0333
+1.496   0.023   0.023   J1950$+$2414
+1.5     0.2     0.2     J1125$-$6014
+1.55    0.07    0.07    J1910$-$5958A
+1.64    0.15    0.15    J0751$+$1807
+1.666	0.012	0.010   J1903$+$0327$\dagger\diamond$
+1.71    0.02    0.02    J0955$-$6150$\diamond$
+1.71    0.16    0.16    J1023$+$0038$\dagger$
+1.72    0.16    0.16    J1012$+$5307
+1.828	0.022	0.022   J1946$+$3417
+1.94    0.03    0.03    J1614$-$2230
+2.06    0.41    0.44    J1600$-$3053
+2.08    0.07    0.07    J0740$+$6620
+2.35    0.17    0.17    J0952$+$0607
+
+
+
+
+
+
+
