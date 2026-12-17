@@ -57,7 +57,7 @@ const at0 = (S, oy = 0) => ({ ox: 0, oy, S });
 const VIEWS = { ligo: at0(4.2 * KM), earth: at0(1.25e4 * KM, -4500 * KM), solar: at0(6 * AU), sun: at0(.8), mw: at0(18), lg: at0(950), cosmos: at0(1.7e6), edge: at0(1.75e7, -2.2e6) };
 const PITCH = { ligo: .8, earth: .7, solar: .95, sun: .95, mw: .95, lg: .9, cosmos: .68, edge: .74 };
 const cam = { x: 0, y: 0, ...VIEWS.mw, pitch: .95, yaw: 0 }; let goal = null;
-let tour = null, capped = false, t = -10, playing = !reduced, rate = 1, vel = 300, T1 = TLAST + 8, hk = 1, sel = null, W, H, F, dpr, hits = [], mouse = null;
+let tour = null, capped = false, t = -10, playing = !reduced, rate = 1, want = 1, vel = 300, T1 = TLAST + 8, hk = 1, sel = null, W, H, F, dpr, hits = [], mouse = null;
 const hash = new URLSearchParams(location.hash.slice(1));
 if (VIEWS[hash.get('view')]) Object.assign(cam, VIEWS[hash.get('view')], { pitch: PITCH[hash.get('view')] });
 for (const k of ['S', 'ox', 'oy', 'pitch', 'yaw']) if (hash.has(k)) cam[k] = +hash.get(k);
@@ -128,10 +128,19 @@ function sunDir() {   // where the Sun is overhead right now, from the low-preci
 /* ---------- clock: t and rate are in days, rate per second of viewing ---------- */
 const LIGHT = 307, GYR = 365.25e9;   // light covers 307 comoving Mpc per billion years
 const FAST = 3;                      // cycles per second of viewing above which motion is shown as a blur
-// Waves move at the true speed of light whenever that can be followed by eye. On slow clocks in wide views they are sped up, and on fast clocks in close views slowed down.
-const SLOWMO = 2.2e4 * KM;           // slowest pace up close, in kpc per second of viewing: about 1/14 of the speed of light
-function tick() { const S = cam.S, real = LIGHT * MPC * rate / GYR, low = tour ? 0 : Math.min(LIGHT * MPC, .75 * S), v = Math.min(Math.max(real, low), Math.max(low, 1.5 * S, SLOWMO)); vel = v / MPC / rate; capped = v < real; T1 = TLAST + 8 * rate; }
+// Waves move at the true speed of light whenever that can be followed by eye. On slow clocks in wide views they are sped up, and on fast clocks in mid-range views slowed down.
+// Close to Earth they always move at their true speed, and the clock itself slows down while one passes (see passing()).
+const NEARBY = 7e4 * KM, PACE = .073 / DAY, SLOWEST = () => Math.max(PACE, .75 * cam.S / LS / DAY);
+let slowed = null;   // the event the clock is slowed down for
+function tick() { const S = cam.S, real = LIGHT * MPC * rate / GYR, low = tour ? 0 : Math.min(LIGHT * MPC, .75 * S), v = S < NEARBY ? real : Math.min(Math.max(real, low), Math.max(low, 1.5 * S)); vel = v / MPC / rate; capped = v < real; T1 = TLAST + 8 * want; }
 const launch = e => e.t - e.d / MPC / vel;
+// Near Earth: brake as the next wave comes in, let it pass at a pace the eye can follow, then return to the chosen rate. Faster than ten days per second there is no time to stop.
+function passing(dt) {
+  const base = SLOWEST(), was = slowed; slowed = null; if (!playing || cam.S >= NEARBY || want <= base || want > 10 || (tour && tour.p < 2)) { if (was || rate !== want) { if (!tour || tour.p > 1) rate = want; showRate(); } return; }
+  const before = Math.max(.2, 3 * cam.S / LS) / DAY, after = Math.max(.03, 3 * cam.S / LS) / DAY, e = GW.find(g => on[g.f] && g.t + after > t), left = e ? e.t - before - t : Infinity, old = rate;
+  if (left <= 0) { rate = base; slowed = e; } else { rate = Math.min(want, Math.max(base, rate) * Math.exp(dt * 9), Math.max(base, left * 9)); if (rate < want * .5 && left * 9 < want) slowed = e; }
+  if (rate !== old || was !== slowed) showRate();
+}
 const nearGW = () => { if (tour || cam.S > 4.5e5 || cam.S < 100) return null; const away = e => Math.hypot(e.x - cam.x, e.y - cam.y); if (sel && sel.gw && away(sel) < 3 * cam.S) return sel; let b = null, bd = 2 * cam.S; for (const e of GW) if (on[e.f]) { const d = away(e); if (d < bd) { bd = d; b = e; } } return b; };
 const start = () => GW.reduce((m, e) => Math.min(m, e.d / cam.S > VD ? e.t - 8 * rate : launch(e)), 0) - 3 * rate;
 const dur = x => { const f = v => +v.toPrecision(v < 10 ? 2 : 3), u = (v, n) => `${f(v)} ${n}${f(v) === 1 ? '' : 's'}`; return x < .9995 ? u(x * 1000, 'millisecond') : x < 59.5 ? u(x, 'second') : x < 3570 ? u(x / 60, 'minute') : x < DAY * .99 ? u(x / 3600, 'hour') : x < YEAR * .99 ? u(x / DAY, 'day') : x < YEAR * 995 ? u(x / YEAR, 'year') : x < YEAR * 9.95e5 ? `${f(x / YEAR / 1e3)} thousand years` : x < YEAR * 9.95e8 ? `${f(x / YEAR / 1e6)} million years` : `${f(x / YEAR / 1e9)} billion years`; };
@@ -242,7 +251,7 @@ const globe = { on: false,
     const A = new Float32Array(NR * 4), B = new Float32Array(NR * 4); ripples.forEach((q, i) => { A.set([q.x, q.y, q.tau, q.k], i * 4); B.set([q.A, q.e.tC, q.e.tM, q.e.mend], i * 4); });
     gl.useProgram(this.p); gl.bindBuffer(gl.ARRAY_BUFFER, this.b); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.uniform4fv(l.uR, A); gl.uniform4fv(l.uA, B);
     gl.uniform3fv(l.uRt, rt); gl.uniform3fv(l.uUp, up); gl.uniform3fv(l.uFw, fw); gl.uniform2f(l.uF, 2 * F / W, 2 * F / H); gl.uniform3f(l.uO, eye[0] - x, eye[1] - y, eye[2]); gl.uniform2f(l.uOff, x, y);
-    gl.uniform3fv(l.uE, gE); gl.uniform3fv(l.uN, gN); gl.uniform3fv(l.uU, gU); gl.uniform3fv(l.uSunD, sunDir()); gl.uniform3fv(l.uSoil, top0.soil); gl.uniform1f(l.uRad, R); gl.uniform1f(l.uKm, S / KM); gl.uniform1f(l.uAvg, playing ? smooth(.06, .2, rate) : 0); gl.uniform1f(l.uPix, 1 / F);
+    gl.uniform3fv(l.uE, gE); gl.uniform3fv(l.uN, gN); gl.uniform3fv(l.uU, gU); gl.uniform3fv(l.uSunD, sunDir()); gl.uniform3fv(l.uSoil, top0.soil); gl.uniform1f(l.uRad, R); gl.uniform1f(l.uKm, S / KM); gl.uniform1f(l.uAvg, playing ? smooth(.06, .2, want) : 0); gl.uniform1f(l.uPix, 1 / F);
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.useProgram(prog);
   } };
 if (gl) {
@@ -598,7 +607,7 @@ function visit(o, replay) {
   if (o.det) { setSite(o); setFoc(null); goal = siteView(); return; }
   if (o.body) { setFoc(o === SUN || o === EARTH ? null : o); goal = o === EARTH ? { ...VIEWS.earth, pitch: PITCH.earth } : o === SUN ? { ...VIEWS.solar } : at0(4 * o.R); return; }
   setFoc(null); if (!o.gw || replay) unslow();
-  if (o.gw && !replay) { goal = { ox: o.x, oy: o.y, S: .014 * o.d, pitch: 1 }; const u = usual || rate; setRate(.02 / DAY); usual = u; lead = 8; watch = o; setPlay(true); toast('Clock slowed to 20 milliseconds per second'); }
+  if (o.gw && !replay) { goal = { ox: o.x, oy: o.y, S: .014 * o.d, pitch: 1 }; const u = usual || want; setRate(.02 / DAY); usual = u; lead = 8; watch = o; setPlay(true); toast('Clock slowed to 20 milliseconds per second'); }
   else if (o.gw) { lead = 3; goal = { ox: o.x / 2, oy: o.y / 2, S: Math.max(o.d * .62, 2.1e4), pitch: .62 }; if (rate > 31) setRate(1); watch = o; setPlay(true); }
   else { const [ox, oy] = aim(o, .95); goal = { ox, oy, S: o.smbh && o.far ? o.r * 1.5 : o.far ? Math.max(8, o.d * .02) : Math.max(clamp(o.d * .08, .03, .5), Math.abs(o.z) * 1.1), pitch: .95 }; }
 }
@@ -606,9 +615,9 @@ function pick(x, y) { let b = null, bd = 1e9; for (const q of hits) { const d = 
 function pickPsr(x, y) { if (!on.psr || cam.S > 30) return null; let b = -1, bd = 6; for (let i = 0; i < PSR.length; i++) { const d = Math.hypot(PS[2 * i] - x, PS[2 * i + 1] - y); if (d < bd) { bd = d; b = i; } } return b < 0 ? null : PSR[b]; }
 function setPlay(v) { if (v && t >= T1) t = start(); playing = v; const b = $('pause'); b.textContent = v ? '❚❚' : '▶'; b.setAttribute('aria-label', v ? 'Pause' : 'Resume'); b.title = v ? 'Pause' : 'Resume'; }
 const RMIN = 1e-3 / DAY, RMAX = 2 * GYR, LR = Math.log(RMAX / RMIN);
-const showRate = () => { const d = dur(rate * DAY); $('tbar').value = Math.log(rate / RMIN) / LR * 1000; $('tbar').setAttribute('aria-valuetext', d + ' per second'); $('rOut').textContent = `1 second = ${d}`; };
+const showRate = () => { const d = dur(rate * DAY); $('tbar').value = Math.log(rate / RMIN) / LR * 1000; $('tbar').setAttribute('aria-valuetext', d + ' per second'); $('rOut').textContent = `1 second = ${d}` + (slowed ? ', slowed for a wave' : ''); };
 function setRate(n) {   // keep the wave nearest to arriving where it is on screen
-  tour = usual = null; n = clamp(n, RMIN, RMAX); const e = GW.find(g => g.t > t && g.t - t < 14 * rate); if (e) t = e.t - (e.t - t) / rate * n;
+  tour = usual = null; n = clamp(n, RMIN, RMAX); want = n; slowed = null; const e = cam.S >= NEARBY && GW.find(g => g.t > t && g.t - t < 14 * rate); if (e) t = e.t - (e.t - t) / rate * n;
   const a = nearGW(), ta = a && (launch(a) - t) / rate; rate = n; tick(); if (a) t = launch(a) - ta * n; t = clamp(t, start(), T1); showRate();
 }
 let toastT; const toast = s => { $('toast').textContent = s; $('toast').style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').style.opacity = 0; }, 2200); };
@@ -625,8 +634,8 @@ function stepTour(dt) {
     if (u > 2000) cam.S = Math.min(cam.S, WIDEST * (u / (7 * GYR)) ** .97);
     else { if (!T.said) { T.said = 1; toast('Ten years of waves close in on Earth'); } T.z = mix(T.z, 5, 1 - Math.exp(-dt)); cam.S *= Math.exp(-dt * Math.min(T.z, 1.5 * ln(cam.S / SE) + .05)); }
     const w = 1 - smooth(ln(2e4 * KM), ln(1e6 * KM), ln(cam.S)); cam.ox = 0; cam.oy = VIEWS.earth.oy * w; cam.pitch = mix(.72, PITCH.earth, w); if (cam.S < SE * 1.03) T.p = 2;
-  } else { rate = mix(rate, 1, 1 - Math.exp(-dt * 1.5)); T.w += dt; if (T.w > 11) { rate = 1; goal = { ...siteView(), v: 2.5 }; tour = null; } }
-  showRate();
+  } else { want = 1; T.w += dt; if (T.w > 15 && !slowed) { goal = { ...siteView(), v: 2.5 }; tour = null; } }
+  if (T.p < 2) { want = rate; showRate(); }
 }
 $('pause').onclick = () => setPlay(!playing);
 $('play').onclick = playMergers;
@@ -683,7 +692,7 @@ ov.onpointerleave = () => { mouse = null; }; ov.oncontextmenu = e => e.preventDe
 const tb = document.getElementById('tticks');
 for (const [x, n] of [[1e-3, '1 ms/s'], [1, '1 s/s'], [60, '1 min/s'], [3600, '1 hour/s'], [DAY, '1 day/s'], [YEAR, '1 year/s'], [1e3 * YEAR, '1,000 yr/s'], [1e6 * YEAR, '1 Myr/s'], [1e9 * YEAR, '1 Gyr/s']]) { const el = document.createElement('span'); el.textContent = n; el.style.top = Math.log(x / DAY / RMIN) / LR * 100 + '%'; tb.append(el); }
 let thold = 0;
-for (const [id, dir] of [['tslow', -1], ['tfast', 1]]) { const b = $(id); b.onpointerdown = e => { b.setPointerCapture(e.pointerId); thold = dir; }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { thold = 0; }; b.onclick = e => { if (!e.detail) setRate(rate * 2 ** dir); }; }
+for (const [id, dir] of [['tslow', -1], ['tfast', 1]]) { const b = $(id); b.onpointerdown = e => { b.setPointerCapture(e.pointerId); thold = dir; }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { thold = 0; }; b.onclick = e => { if (!e.detail) setRate(want * 2 ** dir); }; }
 const zb = $('zbar'), L0 = Math.log(SMIN), L1 = Math.log(SMAX), WIDE = 2 * TANF * CAM; let zhold = 0;
 function zoomTo(S) {   // heads for the selected object if it is in view, otherwise for home
   tour = null; if (foc && foc !== sel && S < cam.S) setFoc(null); S = clamp(S, foc ? smin() : SMIN, SMAX); let ox = cam.ox, oy = cam.oy;
@@ -702,7 +711,7 @@ for (const [d, n] of [[10 * KM, '10 km'], [1e3 * KM, '1,000 km'], [1e6 * KM, '1 
 }
 addEventListener('keydown', e => {
   if (/INPUT|BUTTON|SUMMARY/.test(e.target.tagName) || $('dlg').open) return; const s = .15 * cam.S, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), mv = (a, b) => { goal = tour = null; cam.ox += (a * cy - b * sy) * s; cam.oy += (a * sy + b * cy) * s; };
-  const k = { ArrowLeft: () => mv(-1, 0), ArrowRight: () => mv(1, 0), ArrowUp: () => mv(0, 1), ArrowDown: () => mv(0, -1), '+': () => zoom(.8, W / 2, H / 2), '=': () => zoom(.8, W / 2, H / 2), '-': () => zoom(1.25, W / 2, H / 2), ' ': () => setPlay(!playing), Escape: () => show(null), '/': () => find.focus(), '[': () => setRate(rate / 2), ']': () => setRate(rate * 2) }[e.key]; if (k) { e.preventDefault(); k(); }
+  const k = { ArrowLeft: () => mv(-1, 0), ArrowRight: () => mv(1, 0), ArrowUp: () => mv(0, 1), ArrowDown: () => mv(0, -1), '+': () => zoom(.8, W / 2, H / 2), '=': () => zoom(.8, W / 2, H / 2), '-': () => zoom(1.25, W / 2, H / 2), ' ': () => setPlay(!playing), Escape: () => show(null), '/': () => find.focus(), '[': () => setRate(want / 2), ']': () => setRate(want * 2) }[e.key]; if (k) { e.preventDefault(); k(); }
 });
 function resize() {
   dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; F = Math.min(H, W * 1.1) / 2 / TANF;
@@ -717,13 +726,13 @@ let prev = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);   // first, so that an error in one frame cannot stop the rest
   const dt = Math.min(.05, (now - prev) / 1000); prev = now;
-  if (tour && playing) stepTour(dt); const ga = nearGW(), la = ga && launch(ga); tick(); if (ga) t += launch(ga) - la; if (thold) setRate(rate * Math.exp(thold * dt * 4));
+  if (tour && playing) stepTour(dt); const ga = nearGW(), la = ga && launch(ga); tick(); if (ga) t += launch(ga) - la; passing(dt); tick(); if (thold) setRate(want * Math.exp(thold * dt * 4));
   if (watch) { t = launch(watch) - lead * rate; if (!goal || Math.abs(Math.log(cam.S / goal.S)) < .05) watch = null; }
   if (playing && !(tour && tour.p === 0)) {
     t += dt * rate; if (t >= T1) { t = T1; setPlay(false); toast('End of the catalog. Press Play mergers to see it again.'); }
-    if ($('skip').checked && !(tour && tour.p < 2) && now > hold && !watch && (cam.S > 3000 || rate > .04) && !inSolar()) {
-      const by = cam.S < 7e4 * KM; let a = Infinity; for (const e of GW) { const far = e.d / cam.S > VD, s = far ? e.t - (by ? 3.5 : 8) * rate : launch(e) - 3 * rate; if (on[e.f] && e.t + (by ? 1.5 : far ? 6 : 3) * rate > t) a = Math.min(a, s); if (far && on[e.f] && cam.S > 3000 && Math.hypot(e.x - cam.x, e.y - cam.y) < 1.5 * cam.S && launch(e) + 4 * rate > t) a = Math.min(a, launch(e) - 4 * rate); }   // a merger in view counts too
-      if (a < Infinity && a - t > (by ? 1 : 6) * rate) { const j = a - t; t += j; if (!by || j > 20 * rate) toast(`Skipped ${dur(j * DAY)}`); }
+    if ($('skip').checked && !(tour && tour.p < 2) && now > hold && !watch && (cam.S > 3000 || want > .04) && !inSolar()) {
+      const by = cam.S < NEARBY; let a = Infinity; for (const e of GW) { const far = e.d / cam.S > VD, s = far ? e.t - (by ? 1.2 * want : 8 * rate) : launch(e) - 3 * rate; if (on[e.f] && e.t + (by ? 1e-5 : (far ? 6 : 3) * rate) > t) a = Math.min(a, s); if (far && on[e.f] && cam.S > 3000 && Math.hypot(e.x - cam.x, e.y - cam.y) < 1.5 * cam.S && launch(e) + 4 * rate > t) a = Math.min(a, launch(e) - 4 * rate); }   // a merger in view counts too
+      if (a < Infinity && a - t > (by ? want : 6 * rate)) { const j = a - t; t += j; if (!by || j > 20 * want) toast(`Skipped ${dur(j * DAY)}`); }
     }
   }
   if (zhold) zoomTo(cam.S * Math.exp(zhold * 1.5));   // eased below, about two decades per second
