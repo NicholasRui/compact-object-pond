@@ -30,4 +30,4 @@ Downloaded 2026-12-16. Masses in solar masses. `python3 build_tables.py` rebuild
 
 Corrections made to the stellar graveyard values are in `FIX` in `build_tables.py` and in the `note` column.
 
-Supermassive black holes: van den Bosch 2016 (ApJ 831, 134) for nearby galaxies; papers in the `source` column for the rest. Sgr A* and M87* are set in `html_version/app.js`. Host types and radii are rough and only used for drawing.
+Supermassive black holes: van den Bosch 2016 (ApJ 831, 134) for nearby galaxies; papers in the `source` column for the rest. Sgr A* and M87* are set in `app.js`. Host types and radii are rough and only used for drawing.

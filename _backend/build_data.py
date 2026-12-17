@@ -244,7 +244,7 @@ rings = [dict(d=dc, z=round(float(zz), 2), lb=round(float(Planck18.lookback_time
 
 smbh = [dict(n=r["name"], alt=r["aliases"], m=float(r["mass"]), lo=num(r["mass_lo"]), hi=num(r["mass_hi"]), d=float(r["comoving_distance_mpc"]) * 1000, z=num(r["redshift"]), p=[rd(v, 5) for v in xyz(float(r["ra"]), float(r["dec"]), float(r["comoving_distance_mpc"]) * 1000)],
              ty=r["host_type"], r=float(r["host_radius_kpc"]), src=r["source"], note=r["note"]) for r in load(D / "supermassive_black_holes.csv")]
-(HERE.parent / "html_version" / "data.js").write_text("window.SKY=" + json.dumps(dict(t0=Time(T0, format="gps").unix * 1000, em=out, psr=faint, gw=gw, gal=gals, smbh=smbh, rings=rings), separators=(",", ":")) + ";\n")
+(HERE.parent / "data.js").write_text("window.SKY=" + json.dumps(dict(t0=Time(T0, format="gps").unix * 1000, em=out, psr=faint, gw=gw, gal=gals, smbh=smbh, rings=rings), separators=(",", ":")) + ";\n")
 import collections
 print("EM", len(out), collections.Counter(o["g"] for o in out), "periods", sum(o["P"] is not None for o in out), "approx", [o["n"] for o in out if o["a"]])
 print("no period", [o["n"] for o in out if o["P"] is None])
